@@ -70,12 +70,12 @@ All sensors operate at **3.3V logic** (`ADC1` is used for AD8232 because `ADC2` 
      - `FIREBASE_SERVICE_ACCOUNT_JSON=<single-line service account JSON>` *(or `FIREBASE_AUTH_TOKEN`)*
      - `HARDWARE_INGEST_KEY=<optional shared secret for ESP32-C3 X-Device-Key>`
      - `EMERGENCY_WEBHOOK_URL=<optional webhook URL for fall alerts>`
-   - **Frontend Build (`VITE_*` — optional overrides, defaults already set to verified web app config):**
-     - `VITE_FIREBASE_API_KEY=AIzaSyC8-MZjmKlNS-TIQhyWqrHyYnT0ps4iE0o`
+   - **Frontend Build (`VITE_*` — public Web SDK config, never Admin SDK secrets):**
+     - `VITE_FIREBASE_API_KEY=<from Firebase Console -> Project Settings -> Web App>`
      - `VITE_FIREBASE_AUTH_DOMAIN=cardiosense-67c9a.firebaseapp.com`
      - `VITE_FIREBASE_PROJECT_ID=cardiosense-67c9a`
      - `VITE_FIREBASE_DATABASE_URL=https://cardiosense-67c9a-default-rtdb.firebaseio.com`
-     - `VITE_FIREBASE_APP_ID=1:993370318202:web:b95cd0a0d5402f4505e2c3`
+     - `VITE_FIREBASE_APP_ID=<from Firebase Console -> Project Settings -> Web App>`
 
 ---
 

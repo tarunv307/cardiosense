@@ -22,6 +22,8 @@ export interface FirebaseAuthState {
   error: string | null;
 }
 
+// Public Firebase Web SDK client configuration (browser-safe identifiers; overridable via VITE_FIREBASE_* env vars).
+// Server-side Admin SDK service account credentials and FIREBASE_AUTH_TOKEN must NEVER be placed here.
 const apiKey = (
   import.meta.env.VITE_FIREBASE_API_KEY ||
   'AIzaSyC8-MZjmKlNS-TIQhyWqrHyYnT0ps4iE0o'

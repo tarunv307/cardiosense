@@ -49,10 +49,19 @@ Thumbs.db
 *.swp
 *.swo
 
-# Environment variables
+# Environment variables & secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/serviceAccountKey.json
+**/*service-account*.json
+**/*credentials*.json
+*.pem
+*.key
+secrets/
 
 # Logs
 *.log

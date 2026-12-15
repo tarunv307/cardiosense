@@ -9,7 +9,38 @@ validates Firebase Project ID against the Realtime Database URL.
 import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
+
+_ENV_LOADED = False
+
+
+def _load_dotenv_if_present() -> None:
+    """Loads root .env for local development without overriding host/Render env vars."""
+    global _ENV_LOADED
+    if _ENV_LOADED:
+        return
+    _ENV_LOADED = True
+    env_path = Path(__file__).resolve().parent.parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    try:
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip()
+            if len(val) >= 2 and ((val[0] == val[-1] == '"') or (val[0] == val[-1] == "'")):
+                val = val[1:-1]
+            if key and key not in os.environ:
+                os.environ[key] = val
+    except OSError:
+        pass
+
+
+_load_dotenv_if_present()
 
 
 def _parse_bool(value: Optional[str], default: bool = False) -> bool:

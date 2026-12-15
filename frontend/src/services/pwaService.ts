@@ -75,15 +75,15 @@ class CardioPWAService {
     this.listeners.forEach((cb) => cb(snap));
   }
 
-  getState(): PWAState {
+  getState = (): PWAState => {
     return { ...this.state };
-  }
+  };
 
-  subscribe(cb: Listener): () => void {
+  subscribe = (cb: Listener): (() => void) => {
     this.listeners.add(cb);
     cb(this.getState());
     return () => this.listeners.delete(cb);
-  }
+  };
 
   async registerServiceWorker(): Promise<void> {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -121,7 +121,7 @@ class CardioPWAService {
     }
   }
 
-  async promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
+  promptInstall = async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
     if (!this.deferredPrompt) return 'unavailable';
     try {
       this.deferredPrompt.prompt();
@@ -135,15 +135,15 @@ class CardioPWAService {
     } catch {
       return 'unavailable';
     }
-  }
+  };
 
-  applyUpdate(): void {
+  applyUpdate = (): void => {
     if (this.waitingWorker) {
       this.waitingWorker.postMessage({ type: 'SKIP_WAITING' });
     } else {
       window.location.reload();
     }
-  }
+  };
 }
 
 export const pwaService = new CardioPWAService();

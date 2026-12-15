@@ -61,7 +61,7 @@ function getInitialTabFromUrl(): MainNavTab {
 
 export function App() {
   const [currentTab, setCurrentTab] = useState<MainNavTab>(getInitialTabFromUrl);
-  const [pwaState, setPwaState] = useState<PWAState>(pwaService.getState);
+  const [pwaState, setPwaState] = useState<PWAState>(() => pwaService.getState());
 
   useEffect(() => {
     return pwaService.subscribe(setPwaState);
