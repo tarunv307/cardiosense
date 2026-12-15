@@ -374,11 +374,25 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  if (isLoading || !analysis) {
+  if (isLoading) {
     return (
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
         <div className="w-8 h-8 border-2 border-teal border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
         <p className="text-xs text-navy-muted">Preparing structured screening report...</p>
+      </div>
+    );
+  }
+
+  if (!analysis) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <div className="bg-surface rounded-2xl border border-dashed border-border p-12 shadow-card space-y-3">
+          <FileBarChart2 className="w-9 h-9 text-navy-secondary mx-auto opacity-60" />
+          <h2 className="text-base font-bold text-navy">No Recording Available for Report</h2>
+          <p className="text-xs text-navy-secondary max-w-md mx-auto">
+            Connect your ESP32-C3 sensor and save a live session, or upload an ECG recording to generate a printable clinical screening summary.
+          </p>
+        </div>
       </div>
     );
   }

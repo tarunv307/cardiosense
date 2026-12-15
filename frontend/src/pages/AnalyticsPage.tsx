@@ -34,12 +34,15 @@ import { CompleteAnalysisResult, ModelEvaluationMetrics } from '../types/ecg';
 import { api } from '../services/api';
 import { ECGWaveformCanvas } from '../components/ecg/ECGWaveformCanvas';
 
+import { MainNavTab } from '../components/layout/TopNav';
+
 interface AnalyticsPageProps {
   analysis: CompleteAnalysisResult | null;
   isLoading: boolean;
+  onNavigate?: (tab: MainNavTab) => void;
 }
 
-export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoading }) => {
+export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoading, onNavigate }) => {
   const [modelEval, setModelEval] = useState<ModelEvaluationMetrics | null>(null);
 
   useEffect(() => {
@@ -48,11 +51,33 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
       .catch((err) => console.error('Failed to load evaluation metrics', err));
   }, []);
 
-  if (isLoading || !analysis) {
+  if (isLoading) {
     return (
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col items-center justify-center min-h-[500px]">
         <div className="w-10 h-10 border-2 border-teal border-t-transparent rounded-full animate-spin mb-4" />
         <h3 className="text-sm font-semibold text-navy">Calculating Analytics &amp; Physiological Distributions...</h3>
+      </div>
+    );
+  }
+
+  if (!analysis) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <div className="bg-surface rounded-2xl border border-dashed border-border p-12 shadow-card space-y-3">
+          <BarChart3 className="w-9 h-9 text-navy-secondary mx-auto opacity-60" />
+          <h2 className="text-base font-bold text-navy">No Recording Data for Analytics</h2>
+          <p className="text-xs text-navy-secondary max-w-md mx-auto">
+            Connect your ESP32-C3 sensor and save a live session, or upload an ECG recording to view heart-rate trends, RR tachograms, and Poincaré distributions.
+          </p>
+          {onNavigate && (
+            <button
+              onClick={() => onNavigate('monitoring')}
+              className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold transition-colors"
+            >
+              Open Live Monitoring
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -81,13 +106,39 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
       time: p.timestamp_sec,
     }));
 
-  // 3. Signal Quality Timeline Data (segmented across recording)
-  const sqTimelineData = [
-    { segment: '0-5s', sqi: analysis.quality.status === 'INSUFFICIENT' ? 30 : Math.min(100, analysis.quality.overall_sqi + 2) },
-    { segment: '5-10s', sqi: analysis.quality.status === 'INSUFFICIENT' ? 25 : analysis.quality.overall_sqi },
-    { segment: '10-15s', sqi: analysis.quality.status === 'INSUFFICIENT' ? 18 : Math.max(20, analysis.quality.overall_sqi - 4) },
-    { segment: '15-20s', sqi: analysis.quality.status === 'INSUFFICIENT' ? 22 : analysis.quality.overall_sqi },
-  ];
+  // 3. Signal Quality Timeline Data computed from actual recording segments
+  const totalDur = Math.max(1, analysis.metadata.duration_seconds);
+  const rawSeries = analysis.time_series_raw;
+  const procSeries = analysis.time_series_processed;
+  const numBuckets = 4;
+  const bucketSize = Math.max(1, Math.floor(rawSeries.length / numBuckets));
+  const sqTimelineData = Array.from({ length: numBuckets }, (_, idx) => {
+    const startIdx = idx * bucketSize;
+    const endIdx = idx === numBuckets - 1 ? rawSeries.length : (idx + 1) * bucketSize;
+    const sliceRaw = rawSeries.slice(startIdx, endIdx);
+    const sliceProc = procSeries.slice(startIdx, endIdx);
+    const startSec = Math.round((idx / numBuckets) * totalDur);
+    const endSec = Math.round(((idx + 1) / numBuckets) * totalDur);
+
+    let segSqi = analysis.quality.overall_sqi;
+    if (sliceRaw.length > 2) {
+      const validRaw = sliceRaw.filter((v) => Number.isFinite(v));
+      const validRatio = validRaw.length / sliceRaw.length;
+      const noiseDiffs = sliceRaw.map((v, i) => Math.abs(v - (sliceProc[i] ?? v))).filter(Number.isFinite);
+      const meanResidual = noiseDiffs.length > 0 ? noiseDiffs.reduce((a, b) => a + b, 0) / noiseDiffs.length : 0;
+      const procStd = sliceProc.length > 1
+        ? Math.sqrt(sliceProc.reduce((acc, v) => acc + v * v, 0) / sliceProc.length)
+        : 0;
+      // Scale overall SQI strictly by measured segment completeness and flatline/residual noise
+      if (procStd < 1e-3 || validRatio < 0.7) {
+        segSqi = Math.round(Math.min(analysis.quality.overall_sqi, validRatio * 35));
+      } else {
+        const penalty = Math.min(25, meanResidual * 12);
+        segSqi = Math.round(Math.max(5, Math.min(99, analysis.quality.overall_sqi - penalty + (validRatio === 1 ? 0 : -15))));
+      }
+    }
+    return { segment: `${startSec}-${endSec}s`, sqi: segSqi };
+  });
 
   // 4. Poincaré / Scatter Plot Data (RR[n] vs RR[n+1])
   const poincareData: { rr_n: number; rr_n1: number }[] = [];

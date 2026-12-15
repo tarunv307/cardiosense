@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1542A1" />
+    <title>CardioSense — Offline</title>
+    <style>
+      :root {
+        --canvas: #f5f8fc;
+        --surface: #ffffff;
+        --navy: #0f1e36;
+        --muted: #4b5e7d;
+        --action: #1542a1;
+        --border: #d8e2f0;
+        --warn-bg: #fff4d6;
+        --warn: #8a5700;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: var(--canvas);
+        color: var(--navy);
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 5px solid var(--action);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 10px 25px -5px rgba(15, 30, 54, 0.08);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--warn-bg);
+        color: var(--warn);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      h1 {
+        margin: 14px 0 8px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      p {
+        margin: 0 0 16px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .status-box {
+        background: var(--canvas);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 12px;
+        margin-bottom: 18px;
+      }
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+      }
+      .status-val {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-weight: 700;
+        color: var(--navy);
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        background: var(--action);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        opacity: 0.94;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">Network Offline</span>
+      <h1>CardioSense Is Offline</h1>
+      <p>
+        Internet connectivity is currently unavailable. Cloud synchronization with Firebase Realtime Database and remote FastAPI streams cannot be reached.
+      </p>
+      <div class="status-box">
+        <div class="status-row">
+          <span>Heart Rate (BPM)</span>
+          <span class="status-val">Unavailable</span>
+        </div>
+        <div class="status-row">
+          <span>Signal Quality (SQI)</span>
+          <span class="status-val">Unavailable</span>
+        </div>
+        <div class="status-row">
+          <span>Cloud Sync</span>
+          <span class="status-val">Offline / Paused</span>
+        </div>
+      </div>
+      <button type="button" onclick="window.location.reload()">Retry Connection</button>
+    </main>
+  </body>
+</html>

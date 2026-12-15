@@ -106,11 +106,12 @@ export interface RecordingMetadata {
   sampling_rate_hz: number;
   duration_seconds: number;
   total_samples: number;
-  source: 'SAMPLE_DATASET' | 'USER_UPLOAD';
+  source: 'LIVE_BLE' | 'LIVE_WIFI' | 'FIREBASE_CLOUD' | 'USER_UPLOAD' | 'SAMPLE_DATASET';
   quality_status: SignalQualityStatus;
   screening_category?: RhythmCategory;
-  mean_heart_rate?: number;
+  mean_heart_rate?: number | null;
   is_demo: boolean;
+  device_id?: string | null;
 }
 
 export interface CompleteAnalysisResult {
@@ -247,5 +248,110 @@ export interface AnalyticsOverview {
   pending_reviews: number;
   reviewed_events: number;
   system_status: string;
+}
+
+export type DataSourceType =
+  | 'LIVE_BLE'
+  | 'LIVE_WIFI'
+  | 'FIREBASE_CLOUD'
+  | 'HISTORICAL'
+  | 'DISCONNECTED'
+  | 'DEMO_SIMULATED';
+
+export type FallStatus =
+  | 'MONITORING'
+  | 'PENDING_CONFIRMATION'
+  | 'CONFIRMED_EMERGENCY'
+  | 'CANCELLED';
+
+export interface MPU6050Sample {
+  ax: number;
+  ay: number;
+  az: number;
+  gx: number;
+  gy: number;
+  gz: number;
+  timestamp_ms?: number;
+}
+
+export interface HardwareTelemetryPacket {
+  device_id: string;
+  transport: 'WIFI' | 'BLE' | 'FIREBASE';
+  seq?: number;
+  sampling_rate_hz: number;
+  ecg_samples: number[];
+  lead_off: boolean;
+  mpu6050?: MPU6050Sample[];
+  battery_pct?: number;
+  rssi_dbm?: number;
+  timestamp_ms?: number;
+}
+
+export interface FallEvent {
+  fall_id: string;
+  device_id: string;
+  detected_at: string;
+  status: FallStatus;
+  impact_g: number;
+  angular_velocity_dps: number;
+  post_fall_immobility_sec: number;
+  countdown_seconds: number;
+  seconds_remaining: number;
+  emergency_dispatched: boolean;
+  emergency_dispatch_detail?: string | null;
+  resolved_at?: string | null;
+}
+
+export interface HardwareDeviceStatus {
+  device_id: string;
+  connected: boolean;
+  connection_status: string;
+  data_source: DataSourceType;
+  transport?: string | null;
+  sampling_rate_hz?: number | null;
+  effective_sample_rate_hz?: number | null;
+  last_packet_at?: string | null;
+  packets_received: number;
+  missing_packets_count: number;
+  packet_loss_percent: number;
+  lead_off?: boolean | null;
+  battery_pct?: number | null;
+  rssi_dbm?: number | null;
+  accel_magnitude_g?: number | null;
+  gyro_magnitude_dps?: number | null;
+  motion_state: string;
+  active_fall_event?: FallEvent | null;
+}
+
+export interface FirebaseSyncStatus {
+  configured: boolean;
+  connected: boolean;
+  project_id?: string | null;
+  database_url?: string | null;
+  backend_auth_mode?: string;
+  project_id_mismatch_warning?: string | null;
+  sync_state: 'SYNCED' | 'OFFLINE_BUFFERED' | 'UNCONFIGURED' | 'ERROR' | 'READY';
+  queued_items: number;
+  last_sync_at?: string | null;
+  last_error?: string | null;
+}
+
+export interface SystemConfig {
+  enable_demo_mode: boolean;
+  auth_required: boolean;
+  default_device_id: string;
+  default_sampling_rate_hz: number;
+  fall_confirmation_timeout_seconds: number;
+  firebase_configured: boolean;
+  firebase_project_id?: string;
+  firebase_database_url?: string;
+  project_id_mismatch_warning?: string | null;
+}
+
+export interface AuthUserProfile {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
 }
 

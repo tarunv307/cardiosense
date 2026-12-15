@@ -7,12 +7,14 @@ interface UploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onUploadSuccess: (result: CompleteAnalysisResult) => void;
+  enableDemoMode?: boolean;
 }
 
 export const UploadModal: React.FC<UploadModalProps> = ({
   isOpen,
   onClose,
   onUploadSuccess,
+  enableDemoMode = false,
 }) => {
   const [file, setFile] = useState<File | null>(null);
   const [samplingRate, setSamplingRate] = useState<number>(250);
@@ -70,7 +72,8 @@ export const UploadModal: React.FC<UploadModalProps> = ({
     try {
       setLoadingSample(filename);
       setErrorMessage(null);
-      const res = await fetch(`/api/recordings/sample-files/${filename}`);
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+      const res = await fetch(`${apiBase}/api/recordings/sample-files/${filename}`);
       if (!res.ok) throw new Error('Failed to load sample file');
       const blob = await res.blob();
       const sampleFile = new File([blob], filename, { type: 'text/csv' });
@@ -188,36 +191,38 @@ export const UploadModal: React.FC<UploadModalProps> = ({
             )}
           </div>
 
-          {/* Quick Benchmark Sample Files */}
-          <div className="p-3.5 rounded-xl bg-canvas border border-border space-y-2">
-            <span className="text-[11px] font-semibold text-navy flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-teal" />
-              Test with a pre-formatted benchmark file:
-            </span>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              {[
-                { filename: 'normal_sinus_sample.csv', label: 'Normal Sinus Rhythm' },
-                { filename: 'atrial_fibrillation_sample.csv', label: 'Atrial Fibrillation' },
-                { filename: 'pvc_arrhythmia_sample.csv', label: 'PVC Arrhythmia' },
-                { filename: 'motion_artifact_sample.csv', label: 'Motion Noise Artifact' },
-              ].map((s) => (
-                <button
-                  key={s.filename}
-                  type="button"
-                  disabled={loadingSample === s.filename}
-                  onClick={() => handleLoadSample(s.filename, s.label)}
-                  className="px-2.5 py-1.5 rounded-lg border border-border bg-white text-navy font-medium hover:border-teal hover:bg-teal-light/50 transition-colors text-left truncate flex items-center justify-between shadow-2xs"
-                >
-                  <span className="truncate">{s.label}</span>
-                  {file?.name === s.filename ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-status-success shrink-0 ml-1" />
-                  ) : (
-                    <Download className="w-3 h-3 text-navy-secondary shrink-0 ml-1" />
-                  )}
-                </button>
-              ))}
+          {/* Quick Benchmark Sample Files (Only shown when ENABLE_DEMO_MODE=true) */}
+          {enableDemoMode && (
+            <div className="p-3.5 rounded-xl bg-canvas border border-border space-y-2">
+              <span className="text-[11px] font-semibold text-navy flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-teal" />
+                Test with a pre-formatted benchmark file:
+              </span>
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                {[
+                  { filename: 'normal_sinus_sample.csv', label: 'Normal Sinus Rhythm' },
+                  { filename: 'atrial_fibrillation_sample.csv', label: 'Atrial Fibrillation' },
+                  { filename: 'pvc_arrhythmia_sample.csv', label: 'PVC Arrhythmia' },
+                  { filename: 'motion_artifact_sample.csv', label: 'Motion Noise Artifact' },
+                ].map((s) => (
+                  <button
+                    key={s.filename}
+                    type="button"
+                    disabled={loadingSample === s.filename}
+                    onClick={() => handleLoadSample(s.filename, s.label)}
+                    className="px-2.5 py-1.5 rounded-lg border border-border bg-white text-navy font-medium hover:border-teal hover:bg-teal-light/50 transition-colors text-left truncate flex items-center justify-between shadow-2xs"
+                  >
+                    <span className="truncate">{s.label}</span>
+                    {file?.name === s.filename ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-status-success shrink-0 ml-1" />
+                    ) : (
+                      <Download className="w-3 h-3 text-navy-secondary shrink-0 ml-1" />
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Acquisition Metadata Parameters */}
           <div className="p-3.5 bg-canvas rounded-xl border border-border space-y-3">

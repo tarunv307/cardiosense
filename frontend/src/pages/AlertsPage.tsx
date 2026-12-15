@@ -17,17 +17,19 @@ import {
   ChevronRight,
   Info
 } from 'lucide-react';
-import { RhythmEvent, ReviewStatus, AlertSeverity } from '../types/ecg';
+import { RhythmEvent, ReviewStatus, FallEvent } from '../types/ecg';
 import { api } from '../services/api';
 import { MainNavTab } from '../components/layout/TopNav';
 
 interface AlertsPageProps {
   onNavigate?: (tab: MainNavTab) => void;
   onSelectRecording?: (id: string) => void;
+  deviceId?: string;
 }
 
-export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectRecording }) => {
+export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectRecording, deviceId }) => {
   const [alerts, setAlerts] = useState<RhythmEvent[]>([]);
+  const [fallEvents, setFallEvents] = useState<FallEvent[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -42,8 +44,12 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectReco
   const loadAlerts = async () => {
     try {
       setIsLoading(true);
-      const data = await api.getAlerts();
-      setAlerts(data);
+      const [ecgData, fallData] = await Promise.all([
+        api.getAlerts(),
+        api.getFallHistory(deviceId).catch(() => []),
+      ]);
+      setAlerts(ecgData);
+      setFallEvents(fallData);
     } catch (err) {
       console.error('Failed to load alerts', err);
     } finally {
@@ -326,6 +332,75 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectReco
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* 3b. MPU6050 Fall Detection Log */}
+      <div className="bg-surface rounded-2xl border border-border shadow-card p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-bold text-navy flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-status-warning" />
+              MPU6050 Fall Detection History
+            </h2>
+            <p className="text-xs text-navy-secondary">
+              Timestamped impact events, user cancellations, and dispatched emergency workflows
+            </p>
+          </div>
+          <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-canvas border border-border text-navy-secondary">
+            {fallEvents.length} events
+          </span>
+        </div>
+
+        {fallEvents.length > 0 ? (
+          <div className="overflow-x-auto border border-border rounded-xl">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[#F5F8FC] border-b border-border text-navy-secondary font-semibold">
+                <tr>
+                  <th className="p-3">Fall ID</th>
+                  <th className="p-3">Device</th>
+                  <th className="p-3">Detected At</th>
+                  <th className="p-3">Impact / Gyro</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3">Dispatch Detail</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {fallEvents.map((fe) => (
+                  <tr key={fe.fall_id}>
+                    <td className="p-3 font-mono font-semibold text-navy">{fe.fall_id}</td>
+                    <td className="p-3 font-mono text-navy-secondary">{fe.device_id}</td>
+                    <td className="p-3 font-mono text-navy-secondary">
+                      {new Date(fe.detected_at).toLocaleString()}
+                    </td>
+                    <td className="p-3 font-mono text-navy">
+                      {fe.impact_g.toFixed(2)} g / {fe.angular_velocity_dps.toFixed(0)} &deg;/s
+                    </td>
+                    <td className="p-3">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          fe.status === 'CONFIRMED_EMERGENCY'
+                            ? 'bg-status-critical-bg text-status-critical'
+                            : fe.status === 'CANCELLED'
+                            ? 'bg-status-success-bg text-status-success'
+                            : 'bg-status-warning-bg text-status-warning'
+                        }`}
+                      >
+                        {fe.status}
+                      </span>
+                    </td>
+                    <td className="p-3 text-navy-secondary">
+                      {fe.emergency_dispatch_detail || (fe.status === 'CANCELLED' ? 'Cancelled by user' : 'Pending')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-6 text-center text-xs text-navy-secondary bg-canvas rounded-xl border border-border">
+            No MPU6050 fall detection events recorded.
+          </div>
+        )}
       </div>
 
       {/* 4. CLINICAL REVIEW MODAL */}

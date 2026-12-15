@@ -28,13 +28,23 @@ import {
   Info
 } from 'lucide-react';
 import { MainNavTab } from '../components/layout/TopNav';
+import { FirebaseSyncStatus, HardwareDeviceStatus } from '../types/ecg';
 
 interface LandingPageProps {
   onNavigate: (tab: MainNavTab) => void;
   onOpenUpload: () => void;
+  onOpenDeviceModal?: () => void;
+  hardwareStatus?: HardwareDeviceStatus | null;
+  firebaseStatus?: FirebaseSyncStatus | null;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenUpload }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({
+  onNavigate,
+  onOpenUpload,
+  onOpenDeviceModal,
+  hardwareStatus,
+  firebaseStatus,
+}) => {
   const heroCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // High-fidelity continuous physiological ECG waveform canvas (MIT-BIH calibrated)
@@ -208,27 +218,44 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenUplo
             <div className="lg:col-span-5">
               <div className="bg-surface p-5 rounded-2xl border border-border border-t-4 border-t-teal shadow-card space-y-4 text-left">
                 {/* Wearable Patch Device Status Card */}
-                <div className="p-4 bg-canvas rounded-xl border border-border flex items-center justify-between shadow-subtle">
+                <div
+                  onClick={() => (onOpenDeviceModal ? onOpenDeviceModal() : onNavigate('monitoring'))}
+                  className="p-4 bg-canvas rounded-xl border border-border flex items-center justify-between shadow-subtle cursor-pointer hover:border-teal/40 transition-colors"
+                >
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-teal-light border border-teal/20 flex items-center justify-center text-teal">
                       <Smartphone className="w-6 h-6" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-navy">CardioSense Patch BLE</span>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-status-success-bg text-status-success border border-status-success/20 uppercase">
-                          Paired
+                        <span className="font-bold text-xs text-navy">
+                          {hardwareStatus?.device_id || 'ESP32-C3 Patch'}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase ${
+                            hardwareStatus?.connected
+                              ? 'bg-status-success-bg text-status-success border-status-success/20'
+                              : 'bg-slate-100 text-navy-secondary border-border'
+                          }`}
+                        >
+                          {hardwareStatus?.connected ? hardwareStatus.data_source : 'Disconnected'}
                         </span>
                       </div>
                       <p className="text-[11px] text-navy-secondary mt-0.5 font-mono">
-                        Lead I Vector &bull; 250 Hz Stream &bull; Skin SQI 0.96
+                        {hardwareStatus?.connected
+                          ? `AD8232 + MPU6050 • ${hardwareStatus.sampling_rate_hz ?? 250} Hz`
+                          : `Click to pair BLE / Wi-Fi • Firebase: ${firebaseStatus?.sync_state || 'Checking'}`}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-sm font-bold text-teal font-mono">72 BPM</span>
-                    <span className="text-[10px] text-navy-secondary block">Normal Sinus</span>
+                    <span className="text-xs font-bold text-navy font-mono">
+                      {hardwareStatus?.connected ? 'LIVE' : 'Unavailable'}
+                    </span>
+                    <span className="text-[10px] text-navy-secondary block">
+                      {hardwareStatus?.connected ? hardwareStatus.motion_state : 'Awaiting Sensor'}
+                    </span>
                   </div>
                 </div>
 
@@ -237,7 +264,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenUplo
                   <div className="flex items-center justify-between pb-2 border-b border-border text-[11px] text-navy-secondary font-mono">
                     <span className="text-teal font-semibold flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-teal animate-ping" />
-                      Live Physiological Waveform
+                      {hardwareStatus?.connected
+                        ? 'Hardware Stream Ready'
+                        : 'Reference ECG Waveform Preview'}
                     </span>
                     <span>25 mm/s &bull; 10 mm/mV</span>
                   </div>

@@ -120,6 +120,7 @@ class PipelineStatus(BaseModel):
 class RhythmEvent(BaseModel):
     event_id: str
     recording_id: str
+    owner_uid: Optional[str] = None
     timestamp_sec: float
     duration_sec: float
     category: RhythmCategory
@@ -141,11 +142,13 @@ class RecordingMetadata(BaseModel):
     sampling_rate_hz: float
     duration_seconds: float
     total_samples: int
-    source: str  # "SAMPLE_DATASET" or "USER_UPLOAD"
+    source: str  # "LIVE_BLE", "LIVE_WIFI", "FIREBASE_CLOUD", "USER_UPLOAD", or "SAMPLE_DATASET"
     quality_status: SignalQualityStatus
     screening_category: Optional[RhythmCategory] = None
     mean_heart_rate: Optional[float] = None
     is_demo: bool = False
+    device_id: Optional[str] = None
+    owner_uid: Optional[str] = None
 
 
 class CompleteAnalysisResult(BaseModel):
@@ -162,4 +165,96 @@ class CompleteAnalysisResult(BaseModel):
     time_series_processed: List[float] = []
     time_axis_sec: List[float] = []
     r_peak_indices: List[int] = []
+
+
+# --- Hardware, MPU6050 Fall Detection & Firebase Sync Schemas ---
+
+class DataSourceType(str, Enum):
+    LIVE_BLE = "LIVE_BLE"
+    LIVE_WIFI = "LIVE_WIFI"
+    FIREBASE_CLOUD = "FIREBASE_CLOUD"
+    HISTORICAL = "HISTORICAL"
+    DISCONNECTED = "DISCONNECTED"
+    DEMO_SIMULATED = "DEMO_SIMULATED"
+
+
+class FallStatus(str, Enum):
+    MONITORING = "MONITORING"
+    PENDING_CONFIRMATION = "PENDING_CONFIRMATION"
+    CONFIRMED_EMERGENCY = "CONFIRMED_EMERGENCY"
+    CANCELLED = "CANCELLED"
+
+
+class MPU6050Sample(BaseModel):
+    ax: float = Field(..., description="X-axis acceleration in g")
+    ay: float = Field(..., description="Y-axis acceleration in g")
+    az: float = Field(..., description="Z-axis acceleration in g")
+    gx: float = Field(0.0, description="X-axis angular velocity in deg/s")
+    gy: float = Field(0.0, description="Y-axis angular velocity in deg/s")
+    gz: float = Field(0.0, description="Z-axis angular velocity in deg/s")
+    timestamp_ms: Optional[int] = None
+
+
+class HardwareTelemetryPacket(BaseModel):
+    device_id: str = Field(..., min_length=1, max_length=64)
+    transport: str = Field("WIFI", description="Transport channel: WIFI, BLE, or FIREBASE")
+    seq: Optional[int] = Field(None, ge=0, description="Monotonic packet sequence number for loss tracking")
+    sampling_rate_hz: float = Field(250.0, gt=0, le=2000.0)
+    ecg_samples: List[float] = Field(default_factory=list, description="AD8232 ECG voltage samples (mV or normalized)")
+    lead_off: bool = Field(False, description="AD8232 LO+/LO- electrode detachment indicator")
+    mpu6050: List[MPU6050Sample] = Field(default_factory=list, description="MPU6050 6-axis IMU samples")
+    battery_pct: Optional[float] = Field(None, ge=0.0, le=100.0)
+    rssi_dbm: Optional[int] = None
+    timestamp_ms: Optional[int] = None
+
+
+class FallEvent(BaseModel):
+    fall_id: str
+    device_id: str
+    owner_uid: Optional[str] = None
+    detected_at: datetime
+    status: FallStatus
+    impact_g: float
+    angular_velocity_dps: float
+    post_fall_immobility_sec: float
+    countdown_seconds: int
+    seconds_remaining: int
+    emergency_dispatched: bool = False
+    emergency_dispatch_detail: Optional[str] = None
+    resolved_at: Optional[datetime] = None
+
+
+class HardwareDeviceStatus(BaseModel):
+    device_id: str
+    owner_uid: Optional[str] = None
+    connected: bool
+    connection_status: str  # "CONNECTED", "LEAD_OFF", "RECONNECTING", "DISCONNECTED"
+    data_source: DataSourceType
+    transport: Optional[str] = None
+    sampling_rate_hz: Optional[float] = None
+    effective_sample_rate_hz: Optional[float] = None
+    last_packet_at: Optional[datetime] = None
+    packets_received: int = 0
+    missing_packets_count: int = 0
+    packet_loss_percent: float = 0.0
+    lead_off: Optional[bool] = None
+    battery_pct: Optional[float] = None
+    rssi_dbm: Optional[int] = None
+    accel_magnitude_g: Optional[float] = None
+    gyro_magnitude_dps: Optional[float] = None
+    motion_state: str = "Unavailable"
+    active_fall_event: Optional[FallEvent] = None
+
+
+class FirebaseSyncStatus(BaseModel):
+    configured: bool
+    connected: bool
+    project_id: Optional[str] = None
+    database_url: Optional[str] = None
+    backend_auth_mode: str = "NONE"  # "SERVICE_ACCOUNT", "AUTH_TOKEN", "USER_TOKEN", "NONE"
+    project_id_mismatch_warning: Optional[str] = None
+    sync_state: str  # "SYNCED", "OFFLINE_BUFFERED", "UNCONFIGURED", "ERROR"
+    queued_items: int = 0
+    last_sync_at: Optional[datetime] = None
+    last_error: Optional[str] = None
 

@@ -20,8 +20,12 @@ import {
   MoreHorizontal,
   ChevronDown,
   Check,
-  UploadCloud
+  UploadCloud,
+  LogIn,
+  LogOut,
+  Download
 } from 'lucide-react';
+import { AuthUserProfile, DataSourceType } from '../../types/ecg';
 
 export type MainNavTab =
   | 'overview'
@@ -40,18 +44,37 @@ interface TopNavProps {
   currentTab: MainNavTab;
   onSelectTab: (tab: MainNavTab) => void;
   connectionStatus: string;
+  dataSource?: DataSourceType;
+  firebaseSyncState?: string;
+  deviceId?: string;
+  authUser?: AuthUserProfile | null;
+  authConfigured?: boolean;
+  onSignIn?: () => void;
+  onSignOut?: () => void;
   onOpenDeviceModal?: () => void;
   onOpenUpload?: () => void;
+  canInstallApp?: boolean;
+  onInstallApp?: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
   currentTab,
   onSelectTab,
   connectionStatus,
+  dataSource = 'DISCONNECTED',
+  firebaseSyncState = 'UNCONFIGURED',
+  deviceId = 'esp32c3-patch-01',
+  authUser = null,
+  authConfigured = false,
+  onSignIn,
+  onSignOut,
   onOpenDeviceModal,
   onOpenUpload,
+  canInstallApp = false,
+  onInstallApp,
 }) => {
   const isConnected = connectionStatus === 'CONNECTED' || connectionStatus === 'STREAMING';
+  const isLeadOff = connectionStatus === 'LEAD_OFF';
   const isConnecting = connectionStatus === 'CONNECTING' || connectionStatus === 'RECONNECTING';
 
   const [showNotifications, setShowNotifications] = useState(false);
@@ -421,34 +444,63 @@ export const TopNav: React.FC<TopNavProps> = ({
               type="button"
               onClick={onOpenDeviceModal}
               className={`px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer ${
-                isConnected
+                isLeadOff
+                  ? 'bg-status-warning-bg border-status-warning/30 text-status-warning'
+                  : isConnected
                   ? 'bg-status-success-bg border-status-success/30 text-status-success hover:bg-status-success-bg/80'
                   : isConnecting
                   ? 'bg-status-warning-bg border-status-warning/30 text-status-warning'
                   : 'bg-slate-50 border-border text-navy-secondary hover:bg-slate-100'
               }`}
-              title="Click to manage ECG device and signal telemetry"
+              title="Click to manage ESP32-C3 BLE, Wi-Fi & Firebase telemetry"
             >
-              {isConnected ? (
+              {isLeadOff ? (
+                <>
+                  <ShieldAlert className="w-3.5 h-3.5 text-status-warning shrink-0" />
+                  <span className="hidden xl:inline font-mono">{deviceId}</span>
+                  <span className="font-semibold text-[11px] bg-status-warning/15 px-1.5 py-0.5 rounded text-status-warning">
+                    Lead Off
+                  </span>
+                </>
+              ) : isConnected ? (
                 <>
                   <Wifi className="w-3.5 h-3.5 text-status-success shrink-0" />
-                  <span className="hidden xl:inline font-mono">Leadless Patch 01</span>
+                  <span className="hidden xl:inline font-mono">{deviceId}</span>
                   <span className="font-semibold text-[11px] bg-status-success/15 px-1.5 py-0.5 rounded text-status-success">
-                    Active
+                    {dataSource === 'LIVE_BLE'
+                      ? 'Live BLE'
+                      : dataSource === 'FIREBASE_CLOUD'
+                      ? 'Cloud Sync'
+                      : dataSource === 'DEMO_SIMULATED'
+                      ? 'Demo'
+                      : 'Live Wi-Fi'}
                   </span>
                 </>
               ) : isConnecting ? (
                 <>
                   <Activity className="w-3.5 h-3.5 animate-spin text-status-warning shrink-0" />
-                  <span className="text-status-warning font-semibold text-[11px]">Connecting...</span>
+                  <span className="text-status-warning font-semibold text-[11px]">Reconnecting...</span>
                 </>
               ) : (
                 <>
                   <WifiOff className="w-3.5 h-3.5 text-navy-secondary shrink-0" />
-                  <span className="text-navy-secondary text-[11px]">Disconnected</span>
+                  <span className="text-navy-secondary text-[11px]">Unavailable</span>
                 </>
               )}
             </button>
+
+            {/* Install PWA Button (Chrome/Edge/Android when install prompt available) */}
+            {canInstallApp && onInstallApp && (
+              <button
+                type="button"
+                onClick={onInstallApp}
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-action/30 bg-teal-light hover:bg-action hover:text-white text-action text-xs font-semibold transition-all shrink-0 cursor-pointer"
+                title="Install CardioSense AI as a standalone app"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Install App</span>
+              </button>
+            )}
 
             {/* Ingest ECG Quick Button */}
             {onOpenUpload && (
@@ -471,31 +523,37 @@ export const TopNav: React.FC<TopNavProps> = ({
                 aria-label="View notifications"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-action rounded-full ring-2 ring-white" />
+                <span
+                  className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-white ${
+                    isConnected ? 'bg-status-success' : 'bg-slate-300'
+                  }`}
+                />
               </button>
 
               {/* Notification Dropdown Panel */}
               {showNotifications && (
                 <div className="absolute right-0 mt-2 w-80 bg-surface rounded-2xl border border-border shadow-elevated p-3 z-[100] animate-in fade-in slide-in-from-top-2 text-left">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
-                    <span className="font-bold text-xs text-navy">Screening Notifications</span>
-                    <span className="text-[10px] text-teal font-semibold">2 New</span>
+                    <span className="font-bold text-xs text-navy">Telemetry &amp; Sync Status</span>
+                    <span className="text-[10px] text-teal font-semibold">{dataSource}</span>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="p-2.5 rounded-xl bg-status-info-bg/70 border border-status-info/20 text-navy">
                       <div className="font-semibold text-[11px] text-status-info flex items-center gap-1">
-                        <Info className="w-3 h-3" /> Telemetry Calibration
+                        <Info className="w-3 h-3" /> Hardware Connection
                       </div>
                       <p className="text-[11px] text-navy-secondary mt-0.5">
-                        Butterworth filter (0.5–40 Hz) active with Welch SQI score tracking at 0.96.
+                        {isConnected
+                          ? `Receiving real-time packets from ${deviceId} (${dataSource}).`
+                          : 'No ESP32-C3 sensor connected. Click the device status pill to pair via BLE or configure Wi-Fi.'}
                       </p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-border text-navy">
                       <div className="font-semibold text-[11px] text-navy">
-                        CardioSense-Net v2.4 Loaded
+                        Firebase Cloud Sync: {firebaseSyncState}
                       </div>
                       <p className="text-[11px] text-navy-secondary mt-0.5">
-                        Evaluated on MIT-BIH &amp; PTB-XL benchmarks (92.4% test accuracy).
+                        Offline writes are automatically queued and flushed on reconnect.
                       </p>
                     </div>
                   </div>
@@ -503,15 +561,54 @@ export const TopNav: React.FC<TopNavProps> = ({
               )}
             </div>
 
-            {/* User Profile */}
+            {/* Authenticated Google User Profile / Sign-In */}
             <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-border shrink-0">
-              <div className="w-8 h-8 rounded-full bg-teal-light border border-teal/20 flex items-center justify-center text-teal font-extrabold text-xs shadow-2xs">
-                CS
-              </div>
-              <div className="hidden 2xl:block text-left text-xs">
-                <span className="font-semibold text-navy block leading-tight">Patient User</span>
-                <span className="text-[10px] text-navy-secondary">Leadless Single-Lead</span>
-              </div>
+              {authUser ? (
+                <>
+                  {authUser.photoURL ? (
+                    <img
+                      src={authUser.photoURL}
+                      alt={authUser.displayName || 'User'}
+                      className="w-8 h-8 rounded-full border border-teal/30 object-cover shadow-2xs"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-teal-light border border-teal/20 flex items-center justify-center text-teal font-extrabold text-xs shadow-2xs">
+                      {(authUser.displayName || authUser.email || 'U').slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="hidden 2xl:block text-left text-xs max-w-[130px]">
+                    <span className="font-semibold text-navy block leading-tight truncate">
+                      {authUser.displayName || 'Signed In'}
+                    </span>
+                    <span className="text-[10px] text-navy-secondary block truncate">
+                      {authUser.email || authUser.uid.slice(0, 10)}
+                    </span>
+                  </div>
+                  {onSignOut && (
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="p-1.5 rounded-lg border border-border bg-surface text-navy-secondary hover:text-status-critical hover:bg-status-critical-bg transition-colors cursor-pointer"
+                      title="Sign out"
+                      aria-label="Sign out"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  disabled={!authConfigured && !onSignIn}
+                  className="px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-slate-50 text-xs font-semibold text-action flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Sign in with Google"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign In</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

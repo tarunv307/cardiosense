@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "profile": {
+          ".validate": "newData.hasChildren(['uid', 'updated_at'])"
+        },
+        "devices": {
+          "$deviceId": {
+            ".validate": "newData.hasChildren(['device_id', 'updated_at']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+          }
+        },
+        "live": {
+          "ecg": {
+            ".validate": "newData.hasChildren(['updated_at'])"
+          },
+          "vitals": {
+            ".validate": "newData.hasChildren(['updated_at'])"
+          },
+          "motion": {
+            ".validate": "newData.hasChildren(['updated_at'])"
+          }
+        },
+        "sessions": {
+          "$sessionId": {
+            ".validate": "newData.hasChildren(['session_id', 'created_at', 'sampling_rate_hz']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+          }
+        },
+        "falls": {
+          "$fallId": {
+            ".validate": "newData.hasChildren(['fall_id', 'detected_at', 'status']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+          }
+        },
+        "alerts": {
+          "$alertId": {
+            ".validate": "newData.hasChildren(['alert_id', 'created_at'])"
+          }
+        }
+      }
+    }
+  }
+}

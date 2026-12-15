@@ -9,6 +9,8 @@ interface LiveECGCanvasProps {
   onToggleStreaming: () => void;
   onClearBuffer: () => void;
   connectionStatus: string;
+  dataSource?: string;
+  missingPackets?: number;
 }
 
 export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
@@ -19,6 +21,8 @@ export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
   onToggleStreaming,
   onClearBuffer,
   connectionStatus,
+  dataSource = 'DISCONNECTED',
+  missingPackets = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -124,30 +128,39 @@ export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
 
       // Scale: 1 mV = 60 pixels
       const mvScale = 60;
+      let pathStarted = false;
 
       for (let i = 0; i < visibleSamples.length; i++) {
         const x = startX + i * xStep;
         const val = visibleSamples[i];
+        if (!Number.isFinite(val)) {
+          pathStarted = false;
+          continue;
+        }
         const y = yBaseline - val * mvScale;
 
-        if (i === 0) {
+        if (!pathStarted) {
           ctx.moveTo(x, y);
+          pathStarted = true;
         } else {
           ctx.lineTo(x, y);
         }
       }
       ctx.stroke();
 
-      // Lead tip pulse dot
-      const lastX = startX + (visibleSamples.length - 1) * xStep;
-      const lastY = yBaseline - visibleSamples[visibleSamples.length - 1] * mvScale;
-      ctx.beginPath();
-      ctx.arc(lastX, lastY, 4, 0, 2 * Math.PI);
-      ctx.fillStyle = '#1E60E2';
-      ctx.fill();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      // Lead tip pulse dot (only if last sample is valid)
+      const lastVal = visibleSamples[visibleSamples.length - 1];
+      if (Number.isFinite(lastVal)) {
+        const lastX = startX + (visibleSamples.length - 1) * xStep;
+        const lastY = yBaseline - lastVal * mvScale;
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#1E60E2';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
 
       ctx.restore();
     } else {
@@ -156,8 +169,10 @@ export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
       ctx.textAlign = 'center';
       ctx.fillText(
         connectionStatus === 'DISCONNECTED'
-          ? 'Device disconnected — awaiting telemetry signal'
-          : 'Connecting to live ECG stream...',
+          ? 'Hardware disconnected — awaiting ESP32-C3 telemetry signal'
+          : connectionStatus === 'LEAD_OFF'
+          ? 'AD8232 Lead-Off detected — check chest electrode contact'
+          : 'Awaiting live ECG samples from sensor...',
         width / 2,
         canvasHeight / 2
       );
@@ -224,8 +239,10 @@ export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
 
       {/* Real-time Oscilloscope Footer */}
       <div className="px-5 py-2 bg-[#F5F8FC] border-t border-border text-[11px] font-mono text-navy-secondary flex items-center justify-between">
-        <div>Window: 5.0s &bull; Fs: {samplingRate} Hz &bull; Buffer: {samples.length} samples</div>
-        <div className="hidden sm:block">Server-Sent Events (SSE) Live Feed</div>
+        <div>
+          Window: 5.0s &bull; Fs: {samplingRate} Hz &bull; Buffer: {samples.length} samples &bull; Missing Pkts: {missingPackets}
+        </div>
+        <div className="hidden sm:block">Source: {dataSource}</div>
       </div>
     </div>
   );

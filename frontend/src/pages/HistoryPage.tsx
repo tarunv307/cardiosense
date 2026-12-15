@@ -229,7 +229,12 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                         <div className="max-w-[220px] truncate" title={rec.name}>
                           {rec.name}
                         </div>
-                        <span className="font-mono text-[10px] text-navy-secondary">{rec.id}</span>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="font-mono text-[10px] text-navy-secondary">{rec.id}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-teal-light text-action text-[9px] font-bold">
+                            {rec.source}
+                          </span>
+                        </div>
                       </td>
 
                       <td className="p-3.5 font-mono text-[11px] text-navy">
@@ -255,7 +260,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                       </td>
 
                       <td className="p-3.5 font-mono font-bold text-navy">
-                        {rec.mean_heart_rate ? `${rec.mean_heart_rate} BPM` : '—'}
+                        {rec.mean_heart_rate ? `${rec.mean_heart_rate} BPM` : 'Unavailable'}
                       </td>
 
                       <td className="p-3.5">
@@ -291,8 +296,10 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
 
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-xs text-navy-secondary">
-                      No recordings matching your query.
+                    <td colSpan={8} className="p-10 text-center text-xs text-navy-secondary">
+                      {recordings.length === 0
+                        ? 'No historical or hardware recordings yet. Connect your ESP32-C3 sensor and save a session, or upload an ECG recording.'
+                        : 'No recordings matching your query.'}
                     </td>
                   </tr>
                 )}
@@ -342,10 +349,24 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
             </div>
           </div>
 
-          {isLoadingAnalysis || !analysis ? (
+          {isLoadingAnalysis ? (
             <div className="bg-surface rounded-2xl border border-border p-12 text-center shadow-card">
               <div className="w-8 h-8 border-2 border-teal border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-xs text-navy-secondary">Loading ECG waveform data and feature metrics...</p>
+            </div>
+          ) : !analysis ? (
+            <div className="bg-surface rounded-2xl border border-dashed border-border p-12 text-center shadow-card space-y-3">
+              <Activity className="w-8 h-8 text-navy-secondary mx-auto opacity-60" />
+              <h3 className="text-sm font-bold text-navy">No Recording Selected</h3>
+              <p className="text-xs text-navy-secondary max-w-md mx-auto">
+                Save a live hardware session from the Monitoring tab or upload an ECG recording to inspect waveforms and R-peaks.
+              </p>
+              <button
+                onClick={onOpenUpload}
+                className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-semibold transition-colors"
+              >
+                Upload ECG Recording
+              </button>
             </div>
           ) : (
             <>

@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { TopNav, MainNavTab } from './components/layout/TopNav';
 import { DeviceModal } from './components/layout/DeviceModal';
 import { UploadModal } from './components/common/UploadModal';
+import { FallAlertModal } from './components/common/FallAlertModal';
+import { AuthGateCard } from './components/auth/AuthGateCard';
 
 import { LandingPage } from './pages/LandingPage';
 import { LiveMonitoringPage } from './pages/LiveMonitoringPage';
@@ -11,37 +13,115 @@ import { AlertsPage } from './pages/AlertsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { EvidenceCenterPage } from './pages/EvidenceCenterPage';
 
-import { RecordingMetadata, CompleteAnalysisResult } from './types/ecg';
+import {
+  RecordingMetadata,
+  CompleteAnalysisResult,
+  DataSourceType,
+  HardwareDeviceStatus,
+  FirebaseSyncStatus,
+  FallEvent,
+} from './types/ecg';
 import { api } from './services/api';
+import { firebaseAuth, FirebaseAuthState } from './services/firebaseAuth';
+import { pwaService, PWAState } from './services/pwaService';
+import { PWABanner } from './components/common/PWABanner';
+
+const PROTECTED_TABS: MainNavTab[] = [
+  'monitoring',
+  'live',
+  'analysis',
+  'analytics',
+  'recordings',
+  'history',
+  'alerts',
+  'reports',
+];
+
+const VALID_TABS: MainNavTab[] = [
+  'overview',
+  'monitoring',
+  'analysis',
+  'analytics',
+  'recordings',
+  'alerts',
+  'evidence',
+  'reports',
+  'live',
+  'history',
+];
+
+function getInitialTabFromUrl(): MainNavTab {
+  if (typeof window === 'undefined') return 'overview';
+  const tabParam = new URLSearchParams(window.location.search).get('tab');
+  if (tabParam && (VALID_TABS as string[]).includes(tabParam)) {
+    return tabParam as MainNavTab;
+  }
+  return 'overview';
+}
 
 export function App() {
-  const [currentTab, setCurrentTab] = useState<MainNavTab>('overview');
-  const [recordings, setRecordings] = useState<RecordingMetadata[]>([]);
-  const [selectedRecordingId, setSelectedRecordingId] = useState<string>('rec_normal_01');
-  const [analysis, setAnalysis] = useState<CompleteAnalysisResult | null>(null);
-  const [isLoadingAnalysis, setIsLoadingAnalysis] = useState<boolean>(true);
+  const [currentTab, setCurrentTab] = useState<MainNavTab>(getInitialTabFromUrl);
+  const [pwaState, setPwaState] = useState<PWAState>(pwaService.getState);
 
-  // Device & Stream State
-  const [connectionStatus, setConnectionStatus] = useState<string>('CONNECTED');
+  useEffect(() => {
+    return pwaService.subscribe(setPwaState);
+  }, []);
+  const [recordings, setRecordings] = useState<RecordingMetadata[]>([]);
+  const [selectedRecordingId, setSelectedRecordingId] = useState<string>('');
+  const [analysis, setAnalysis] = useState<CompleteAnalysisResult | null>(null);
+  const [isLoadingAnalysis, setIsLoadingAnalysis] = useState<boolean>(false);
+
+  // Firebase Auth State (Google Sign-In)
+  const [authState, setAuthState] = useState<FirebaseAuthState>(firebaseAuth.getState());
+  const [authRequired, setAuthRequired] = useState<boolean>(true);
+  const [projectMismatchWarning, setProjectMismatchWarning] = useState<string | null>(null);
+
+  // Hardware & Cloud Sync State (never fakes CONNECTED)
+  const [deviceId, setDeviceId] = useState<string>(
+    import.meta.env.VITE_DEFAULT_DEVICE_ID || 'esp32c3-patch-01'
+  );
+  const [connectionStatus, setConnectionStatus] = useState<string>('DISCONNECTED');
+  const [dataSource, setDataSource] = useState<DataSourceType>('DISCONNECTED');
+  const [hardwareStatus, setHardwareStatus] = useState<HardwareDeviceStatus | null>(null);
+  const [firebaseStatus, setFirebaseStatus] = useState<FirebaseSyncStatus | null>(null);
+  const [activeFallEvent, setActiveFallEvent] = useState<FallEvent | null>(null);
+
+  // Demo mode strictly gated by backend config (disabled in production)
+  const [enableDemoMode, setEnableDemoMode] = useState<boolean>(false);
+  const [streamMode, setStreamMode] = useState<'live' | 'demo'>('live');
   const [selectedScenario, setSelectedScenario] = useState<string>('rec_normal_01');
+
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState<boolean>(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
 
-  // Load recordings list
-  const loadRecordings = async () => {
+  const isAuthenticatedOrBypassed = !authRequired || Boolean(authState.user);
+
+  useEffect(() => {
+    return firebaseAuth.subscribe(setAuthState);
+  }, []);
+
+  const loadRecordings = useCallback(async () => {
+    if (!isAuthenticatedOrBypassed) return;
     try {
       const data = await api.getRecordings();
       setRecordings(data);
-      if (data.length > 0 && !data.some((r) => r.id === selectedRecordingId)) {
+      if (data.length > 0 && (!selectedRecordingId || !data.some((r) => r.id === selectedRecordingId))) {
         setSelectedRecordingId(data[0].id);
+      } else if (data.length === 0) {
+        setSelectedRecordingId('');
+        setAnalysis(null);
       }
     } catch (err) {
       console.error('Failed to load recordings', err);
     }
-  };
+  }, [selectedRecordingId, isAuthenticatedOrBypassed]);
 
-  // Load analysis for selected recording
   const loadAnalysis = async (recId: string) => {
+    if (!recId || !isAuthenticatedOrBypassed) {
+      setAnalysis(null);
+      setIsLoadingAnalysis(false);
+      return;
+    }
     try {
       setIsLoadingAnalysis(true);
       const data = await api.getAnalysis(recId);
@@ -53,15 +133,94 @@ export function App() {
     }
   };
 
-  useEffect(() => {
-    loadRecordings();
-  }, []);
+  const refreshHardwareAndCloudStatus = useCallback(async () => {
+    if (!isAuthenticatedOrBypassed) return;
+    try {
+      const [hw, fb] = await Promise.all([
+        api.getHardwareStatus(deviceId),
+        api.getFirebaseStatus(),
+      ]);
+      setHardwareStatus(hw);
+      setFirebaseStatus(fb);
+      if (streamMode !== 'demo') {
+        setConnectionStatus(hw.connection_status);
+        setDataSource(hw.data_source);
+      }
+      if (hw.active_fall_event) {
+        setActiveFallEvent(hw.active_fall_event);
+      }
+    } catch {
+      // Backend offline or unauthenticated
+    }
+  }, [deviceId, streamMode, isAuthenticatedOrBypassed]);
 
   useEffect(() => {
-    if (selectedRecordingId) {
+    api
+      .getSystemConfig()
+      .then((cfg) => {
+        setEnableDemoMode(cfg.enable_demo_mode);
+        setAuthRequired(cfg.auth_required);
+        setProjectMismatchWarning(cfg.project_id_mismatch_warning || null);
+        if (cfg.default_device_id && !import.meta.env.VITE_DEFAULT_DEVICE_ID) {
+          setDeviceId(cfg.default_device_id);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Sync Firebase UID profile, claim device, and hydrate records when user authenticates
+  useEffect(() => {
+    if (!isAuthenticatedOrBypassed) {
+      setRecordings([]);
+      setAnalysis(null);
+      setHardwareStatus(null);
+      setConnectionStatus('DISCONNECTED');
+      setDataSource('DISCONNECTED');
+      return;
+    }
+
+    const syncSession = async () => {
+      try {
+        await api.getAuthProfile();
+        await api.claimDevice(deviceId).catch(() => {});
+      } catch {
+        // Ignore if local bench mode or offline
+      }
+      await loadRecordings();
+      await refreshHardwareAndCloudStatus();
+    };
+    syncSession();
+  }, [authState.user?.uid, authRequired, deviceId]);
+
+  useEffect(() => {
+    if (!isAuthenticatedOrBypassed) return;
+    const interval = window.setInterval(() => {
+      refreshHardwareAndCloudStatus();
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [refreshHardwareAndCloudStatus, isAuthenticatedOrBypassed]);
+
+  // Automatic Firebase offline buffer flush when browser comes back online
+  useEffect(() => {
+    const handleOnline = () => {
+      if (!isAuthenticatedOrBypassed) return;
+      api
+        .syncFirebaseNow()
+        .then(() => {
+          refreshHardwareAndCloudStatus();
+          loadRecordings();
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [refreshHardwareAndCloudStatus, loadRecordings, isAuthenticatedOrBypassed]);
+
+  useEffect(() => {
+    if (selectedRecordingId && isAuthenticatedOrBypassed) {
       loadAnalysis(selectedRecordingId);
     }
-  }, [selectedRecordingId]);
+  }, [selectedRecordingId, isAuthenticatedOrBypassed]);
 
   const handleSelectRecording = (id: string) => {
     setSelectedRecordingId(id);
@@ -72,6 +231,12 @@ export function App() {
     setSelectedRecordingId(result.recording_id);
     setAnalysis(result);
     setCurrentTab('recordings');
+  };
+
+  const handleSessionSaved = (result: CompleteAnalysisResult) => {
+    loadRecordings();
+    setSelectedRecordingId(result.recording_id);
+    setAnalysis(result);
   };
 
   const handleReRunAnalysis = async () => {
@@ -87,119 +252,171 @@ export function App() {
     }
   };
 
+  const handleSignIn = async () => {
+    await firebaseAuth.signInWithGoogle();
+  };
+
+  const handleSignOut = async () => {
+    await firebaseAuth.logout();
+    setCurrentTab('overview');
+  };
+
+  const isRouteBlockedByAuth = PROTECTED_TABS.includes(currentTab) && !isAuthenticatedOrBypassed;
+
   return (
     <div className="min-h-screen bg-canvas text-navy flex flex-col font-sans antialiased text-left">
-      {/* 1. Horizontal Top Navigation (Zero Left Sidebar, 8 Master Sections) */}
       <TopNav
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         connectionStatus={connectionStatus}
+        dataSource={dataSource}
+        firebaseSyncState={firebaseStatus?.sync_state}
+        deviceId={deviceId}
+        authUser={authState.user}
+        authConfigured={authState.configured}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
         onOpenDeviceModal={() => setIsDeviceModalOpen(true)}
         onOpenUpload={() => setIsUploadModalOpen(true)}
+        canInstallApp={pwaState.canInstallPrompt && !pwaState.isStandalone}
+        onInstallApp={() => {
+          void pwaService.promptInstall();
+        }}
       />
 
-      {/* 2. Full Width Content Area */}
+      <PWABanner pwaState={pwaState} />
+
       <main className="flex-1 w-full pb-20 lg:pb-8">
-        {/* Section 1: Overview (Product Landing Page with exact Hero "Understand Every Heartbeat." + 10 sections) */}
         {currentTab === 'overview' && (
           <LandingPage
             onNavigate={setCurrentTab}
             onOpenUpload={() => setIsUploadModalOpen(true)}
-          />
-        )}
-
-        {/* Section 2: Monitoring (Live Dashboard & Oscilloscope) */}
-        {(currentTab === 'monitoring' || currentTab === 'live') && (
-          <LiveMonitoringPage
-            connectionStatus={connectionStatus}
-            onSetConnectionStatus={setConnectionStatus}
-            selectedScenario={selectedScenario}
-            onSelectScenario={setSelectedScenario}
-            onNavigate={setCurrentTab}
             onOpenDeviceModal={() => setIsDeviceModalOpen(true)}
+            hardwareStatus={hardwareStatus}
+            firebaseStatus={firebaseStatus}
           />
         )}
 
-        {/* Section 3: ECG Analysis (Waveform Inspector & Beat Inspector) */}
-        {currentTab === 'analysis' && (
-          <HistoryPage
-            recordings={recordings}
-            selectedRecordingId={selectedRecordingId}
-            onSelectRecording={handleSelectRecording}
-            analysis={analysis}
-            isLoadingAnalysis={isLoadingAnalysis}
-            onOpenUpload={() => setIsUploadModalOpen(true)}
-            onRefreshRecordings={loadRecordings}
-            onReRunAnalysis={handleReRunAnalysis}
-            onNavigate={setCurrentTab}
-            defaultView="inspector"
-          />
-        )}
+        {currentTab === 'evidence' && <EvidenceCenterPage />}
 
-        {/* Section 4: Analytics (7 Interactive Scientific Graphs) */}
-        {currentTab === 'analytics' && (
-          <AnalyticsPage
-            analysis={analysis}
-            isLoading={isLoadingAnalysis}
-          />
-        )}
+        {isRouteBlockedByAuth ? (
+          authState.loading ? (
+            <div className="w-full py-20 text-center">
+              <div className="w-8 h-8 border-2 border-teal border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-xs text-navy-secondary">Verifying Firebase Authentication session...</p>
+            </div>
+          ) : (
+            <AuthGateCard
+              authState={authState}
+              projectIdMismatchWarning={projectMismatchWarning}
+            />
+          )
+        ) : (
+          <>
+            {(currentTab === 'monitoring' || currentTab === 'live') && (
+              <LiveMonitoringPage
+                deviceId={deviceId}
+                connectionStatus={connectionStatus}
+                onSetConnectionStatus={setConnectionStatus}
+                dataSource={dataSource}
+                onSetDataSource={setDataSource}
+                hardwareStatus={hardwareStatus}
+                firebaseStatus={firebaseStatus}
+                enableDemoMode={enableDemoMode}
+                streamMode={streamMode}
+                selectedScenario={selectedScenario}
+                onNavigate={setCurrentTab}
+                onOpenDeviceModal={() => setIsDeviceModalOpen(true)}
+                onFallEventUpdate={setActiveFallEvent}
+                onSessionSaved={handleSessionSaved}
+              />
+            )}
 
-        {/* Section 5: Recordings (Recording Library & Audit Table) */}
-        {(currentTab === 'recordings' || currentTab === 'history') && (
-          <HistoryPage
-            recordings={recordings}
-            selectedRecordingId={selectedRecordingId}
-            onSelectRecording={handleSelectRecording}
-            analysis={analysis}
-            isLoadingAnalysis={isLoadingAnalysis}
-            onOpenUpload={() => setIsUploadModalOpen(true)}
-            onRefreshRecordings={loadRecordings}
-            onReRunAnalysis={handleReRunAnalysis}
-            onNavigate={setCurrentTab}
-            defaultView="table"
-          />
-        )}
+            {currentTab === 'analysis' && (
+              <HistoryPage
+                recordings={recordings}
+                selectedRecordingId={selectedRecordingId}
+                onSelectRecording={handleSelectRecording}
+                analysis={analysis}
+                isLoadingAnalysis={isLoadingAnalysis}
+                onOpenUpload={() => setIsUploadModalOpen(true)}
+                onRefreshRecordings={loadRecordings}
+                onReRunAnalysis={handleReRunAnalysis}
+                onNavigate={setCurrentTab}
+                defaultView="inspector"
+              />
+            )}
 
-        {/* Section 6: Alerts (Event Prioritization & Review Queue) */}
-        {currentTab === 'alerts' && (
-          <AlertsPage
-            onNavigate={setCurrentTab}
-            onSelectRecording={handleSelectRecording}
-          />
-        )}
+            {currentTab === 'analytics' && (
+              <AnalyticsPage
+                analysis={analysis}
+                isLoading={isLoadingAnalysis}
+                onNavigate={setCurrentTab}
+              />
+            )}
 
-        {/* Section 7: Model Evaluation & Evidence Center */}
-        {currentTab === 'evidence' && (
-          <EvidenceCenterPage />
-        )}
+            {(currentTab === 'recordings' || currentTab === 'history') && (
+              <HistoryPage
+                recordings={recordings}
+                selectedRecordingId={selectedRecordingId}
+                onSelectRecording={handleSelectRecording}
+                analysis={analysis}
+                isLoadingAnalysis={isLoadingAnalysis}
+                onOpenUpload={() => setIsUploadModalOpen(true)}
+                onRefreshRecordings={loadRecordings}
+                onReRunAnalysis={handleReRunAnalysis}
+                onNavigate={setCurrentTab}
+                defaultView="table"
+              />
+            )}
 
-        {/* Section 8: Clinical Summary Reports */}
-        {currentTab === 'reports' && (
-          <ReportsPage
-            analysis={analysis}
-            isLoading={isLoadingAnalysis}
-            recordings={recordings}
-            selectedRecordingId={selectedRecordingId}
-            onSelectRecording={handleSelectRecording}
-          />
+            {currentTab === 'alerts' && (
+              <AlertsPage
+                onNavigate={setCurrentTab}
+                onSelectRecording={handleSelectRecording}
+                deviceId={deviceId}
+              />
+            )}
+
+            {currentTab === 'reports' && (
+              <ReportsPage
+                analysis={analysis}
+                isLoading={isLoadingAnalysis}
+                recordings={recordings}
+                selectedRecordingId={selectedRecordingId}
+                onSelectRecording={handleSelectRecording}
+              />
+            )}
+          </>
         )}
       </main>
 
-      {/* 3. Device Pairing & Telemetry Modal */}
       <DeviceModal
         isOpen={isDeviceModalOpen}
         onClose={() => setIsDeviceModalOpen(false)}
+        deviceId={deviceId}
+        onChangeDeviceId={setDeviceId}
         connectionStatus={connectionStatus}
-        onSetConnectionStatus={setConnectionStatus}
+        hardwareStatus={hardwareStatus}
+        firebaseStatus={firebaseStatus}
+        enableDemoMode={enableDemoMode}
+        streamMode={streamMode}
+        onChangeStreamMode={setStreamMode}
         selectedScenario={selectedScenario}
         onSelectScenario={setSelectedScenario}
+        onRefreshStatus={refreshHardwareAndCloudStatus}
       />
 
-      {/* 4. Ingest ECG Recording Modal */}
       <UploadModal
         isOpen={isUploadModalOpen}
         onClose={() => setIsUploadModalOpen(false)}
         onUploadSuccess={handleUploadSuccess}
+        enableDemoMode={enableDemoMode}
+      />
+
+      <FallAlertModal
+        fallEvent={activeFallEvent}
+        onUpdated={(updated) => setActiveFallEvent(updated)}
       />
     </div>
   );

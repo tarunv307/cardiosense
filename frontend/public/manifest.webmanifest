@@ -1,0 +1,64 @@
+{
+  "id": "/",
+  "name": "CardioSense — Real-Time Cardiac & Fall Monitoring",
+  "short_name": "CardioSense",
+  "description": "Hardware-connected real-time ECG arrhythmia screening (ESP32-C3 + AD8232), MPU6050 fall detection, and Firebase cloud synchronization.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F5F8FC",
+  "theme_color": "#1542A1",
+  "lang": "en",
+  "categories": ["medical", "health", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live ECG Monitoring",
+      "short_name": "Monitor",
+      "description": "Open real-time ESP32-C3 ECG and MPU6050 fall monitoring",
+      "url": "/?tab=monitoring",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Alerts & Fall Log",
+      "short_name": "Alerts",
+      "description": "View flagged rhythm events and MPU6050 fall detection log",
+      "url": "/?tab=alerts",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Recording History",
+      "short_name": "History",
+      "description": "Inspect saved hardware and cloud ECG recordings",
+      "url": "/?tab=recordings",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -5,11 +5,14 @@ Pan-Tompkins beat detection accuracy, AI screening uncertainty gating,
 and REST API endpoints.
 """
 
+import os
 import unittest
+from unittest.mock import patch
 import numpy as np
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend.core.auth import AuthenticatedUser
 from backend.core.schemas import SignalQualityStatus, RhythmCategory
 from backend.signal.quality import assess_signal_quality
 from backend.signal.preprocessing import preprocess_ecg
@@ -103,15 +106,25 @@ class TestCardioSensePipeline(unittest.TestCase):
         self.assertGreater(features.rr_cv_percent, 14.0)
 
     def test_07_rest_api_health_and_recordings(self):
-        """API endpoints must return healthy status and pre-loaded scenarios."""
+        """API endpoints must return healthy status, enforce auth, and disable demo mode by default."""
         res_health = self.client.get("/api/health")
         self.assertEqual(res_health.status_code, 200)
-        self.assertEqual(res_health.json()["status"], "healthy")
+        health = res_health.json()
+        self.assertEqual(health["status"], "healthy")
+        self.assertFalse(health["demo_mode_enabled"])
 
-        res_recs = self.client.get("/api/recordings")
-        self.assertEqual(res_recs.status_code, 200)
-        recs = res_recs.json()
-        self.assertGreaterEqual(len(recs), 6)
+        # Unauthenticated call to protected /api/recordings must return 401
+        res_unauth = self.client.get("/api/recordings")
+        self.assertEqual(res_unauth.status_code, 401)
+
+        # Authenticated call succeeds with zero demo recordings
+        fake_user = AuthenticatedUser(uid="uid-test-pipeline", email="test@example.com", id_token="tok")
+        with patch("backend.core.auth.verify_firebase_id_token", return_value=fake_user):
+            res_recs = self.client.get("/api/recordings", headers={"Authorization": "Bearer fake-jwt"})
+            self.assertEqual(res_recs.status_code, 200)
+            recs = res_recs.json()
+            self.assertIsInstance(recs, list)
+            self.assertTrue(all(not r["is_demo"] for r in recs))
 
     def test_08_rest_api_model_evaluation(self):
         """Model evaluation endpoint must return authentic benchmark confusion matrix."""
