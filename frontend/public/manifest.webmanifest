@@ -54,6 +54,13 @@
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
+      "name": "Caretakers & SOS",
+      "short_name": "Caretakers",
+      "description": "Manage verified caretakers and SOS notification recipients",
+      "url": "/?tab=caretakers",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Recording History",
       "short_name": "History",
       "description": "Inspect saved hardware and cloud ECG recordings",

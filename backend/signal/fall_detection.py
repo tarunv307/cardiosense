@@ -19,7 +19,14 @@ from datetime import datetime, timezone
 from typing import Deque, Dict, List, Optional
 
 from backend.core.config import get_settings
-from backend.core.schemas import FallEvent, FallStatus, MPU6050Sample
+from backend.core.schemas import (
+    FallEvent,
+    FallStatus,
+    MPU6050Sample,
+    SOSCancelRequest,
+    SOSTriggerRequest,
+)
+from backend.services.caretaker_service import caretaker_service
 from backend.services.firebase_sync import firebase_service
 
 
@@ -183,9 +190,22 @@ class FallDetectionManager:
                 uid=to_dispatch.owner_uid,
                 user_token=user_token,
             )
+            sos_summary = ""
+            if to_dispatch.owner_uid:
+                sos_ev = caretaker_service.trigger_sos(
+                    to_dispatch.owner_uid,
+                    SOSTriggerRequest(
+                        fall_id=to_dispatch.fall_id,
+                        device_id=to_dispatch.device_id,
+                        trigger_source="FALL_DETECTION",
+                        note=f"Confirmed fall (impact {to_dispatch.impact_g:.2f}g)",
+                    ),
+                    user_token=user_token,
+                )
+                sos_summary = f" | SOS {sos_ev.sos_id}: {sos_ev.status.value} ({len(sos_ev.receipts)} verified recipients)"
             with self._lock:
                 to_dispatch.emergency_dispatched = dispatched
-                to_dispatch.emergency_dispatch_detail = detail
+                to_dispatch.emergency_dispatch_detail = f"{detail}{sos_summary}"
             if to_dispatch.owner_uid:
                 firebase_service.save_fall_event(
                     to_dispatch.owner_uid,
@@ -226,6 +246,14 @@ class FallDetectionManager:
 
         target_uid = owner_uid or target.owner_uid
         if target_uid:
+            caretaker_service.cancel_sos(
+                target_uid,
+                SOSCancelRequest(
+                    fall_id=target.fall_id,
+                    reason="Fall detection confirmation cancelled by user",
+                ),
+                user_token=user_token,
+            )
             firebase_service.save_fall_event(
                 target_uid,
                 target.fall_id,
@@ -270,9 +298,22 @@ class FallDetectionManager:
                 uid=target_uid,
                 user_token=user_token,
             )
+            sos_summary = ""
+            if target_uid:
+                sos_ev = caretaker_service.trigger_sos(
+                    target_uid,
+                    SOSTriggerRequest(
+                        fall_id=target.fall_id,
+                        device_id=target.device_id,
+                        trigger_source="FALL_DETECTION",
+                        note=f"Confirmed fall (impact {target.impact_g:.2f}g)",
+                    ),
+                    user_token=user_token,
+                )
+                sos_summary = f" | SOS {sos_ev.sos_id}: {sos_ev.status.value} ({len(sos_ev.receipts)} verified recipients)"
             with self._lock:
                 target.emergency_dispatched = dispatched
-                target.emergency_dispatch_detail = detail
+                target.emergency_dispatch_detail = f"{detail}{sos_summary}"
 
         if target_uid:
             firebase_service.save_fall_event(

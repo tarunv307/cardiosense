@@ -232,6 +232,18 @@ class HardwareTelemetryManager:
                 motion_payload,
                 user_token=effective_token,
             )
+            firebase_service.push_health_snapshot(
+                resolved_uid,
+                ecg_payload=ecg_payload,
+                bpm_payload={
+                    "device_id": packet.device_id,
+                    "bpm": metrics.get("bpm"),
+                    "sqi_status": metrics.get("sqi_status"),
+                    "lead_off": packet.lead_off,
+                },
+                motion_payload={"device_id": packet.device_id, **motion_payload},
+                user_token=effective_token,
+            )
 
         return frame
 
@@ -396,10 +408,13 @@ class HardwareTelemetryManager:
         ecg_node = live.get("ecg") if isinstance(live.get("ecg"), dict) else live
         vitals_node = live.get("vitals") if isinstance(live.get("vitals"), dict) else live
 
-        updated_str = ecg_node.get("updated_at") or live.get("updated_at")
-        if updated_str:
+        updated_val = ecg_node.get("updated_at") or live.get("updated_at")
+        if updated_val is not None:
             try:
-                updated_dt = datetime.fromisoformat(str(updated_str).replace("Z", "+00:00"))
+                if isinstance(updated_val, (int, float)):
+                    updated_dt = datetime.fromtimestamp(float(updated_val) / 1000.0, tz=timezone.utc)
+                else:
+                    updated_dt = datetime.fromisoformat(str(updated_val).replace("Z", "+00:00"))
                 age = (datetime.now(timezone.utc) - updated_dt).total_seconds()
                 if age > get_settings().hardware_timeout_seconds * 2:
                     return None

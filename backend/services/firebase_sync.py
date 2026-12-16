@@ -135,6 +135,8 @@ class FirebaseSyncService:
                     resp = client.post(url, params=params, json=payload)
                 elif method == "PATCH":
                     resp = client.patch(url, params=params, json=payload)
+                elif method == "DELETE":
+                    resp = client.delete(url, params=params)
                 else:
                     raise ValueError(f"Unsupported HTTP method: {method}")
 
@@ -453,6 +455,345 @@ class FirebaseSyncService:
                     alerts.append(item)
         alerts.sort(key=lambda x: str(x.get("created_at", "")), reverse=True)
         return alerts
+
+    # --- Caretakers & SOS Delivery Events (UID-scoped) ---
+
+    def save_caretaker(
+        self,
+        uid: str,
+        caretaker_id: str,
+        payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/caretakers/{caretaker_id}",
+                payload=payload,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def delete_caretaker(
+        self,
+        uid: str,
+        caretaker_id: str,
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        url, params = self._build_url(f"users/{uid}/caretakers/{caretaker_id}", user_token=user_token)
+        try:
+            with httpx.Client(timeout=4.0) as client:
+                resp = client.delete(url, params=params)
+            resp.raise_for_status()
+            return True
+        except Exception:
+            return False
+
+    def fetch_caretakers(self, uid: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return []
+        self.flush_offline_queue(user_token=user_token)
+        items: List[Dict[str, Any]] = []
+        data = self._request_sync("GET", f"users/{uid}/caretakers", user_token=user_token, queue_on_failure=False)
+        if isinstance(data, dict):
+            for cid, item in data.items():
+                if isinstance(item, dict):
+                    item.setdefault("caretaker_id", cid)
+                    item.setdefault("owner_uid", uid)
+                    items.append(item)
+        items.sort(key=lambda x: (not bool(x.get("is_primary")), str(x.get("created_at", ""))))
+        return items
+
+    def save_sos_event(
+        self,
+        uid: str,
+        sos_id: str,
+        payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/sos_events/{sos_id}",
+                payload=payload,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def fetch_sos_events(self, uid: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return []
+        events: List[Dict[str, Any]] = []
+        data = self._request_sync("GET", f"users/{uid}/sos_events", user_token=user_token, queue_on_failure=False)
+        if isinstance(data, dict):
+            for sid, item in data.items():
+                if isinstance(item, dict):
+                    item.setdefault("sos_id", sid)
+                    item.setdefault("owner_uid", uid)
+                    events.append(item)
+        events.sort(key=lambda x: str(x.get("created_at", "")), reverse=True)
+        return events
+
+    # --- PS-01 Health, Screening Sessions, Trends, Reports & Time Analytics ---
+
+    def push_health_snapshot(
+        self,
+        uid: str,
+        ecg_payload: Dict[str, Any],
+        bpm_payload: Dict[str, Any],
+        motion_payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        """Syncs users/{uid}/health/{ecg,bpm,motion} snapshot alongside live telemetry."""
+        if not self.is_configured or not uid:
+            return False
+        now_iso = datetime.now(timezone.utc).isoformat()
+        payload = {
+            "ecg": {"updated_at": now_iso, **ecg_payload},
+            "bpm": {"updated_at": now_iso, **bpm_payload},
+            "motion": {"updated_at": now_iso, **motion_payload},
+        }
+        return (
+            self._request_sync(
+                "PATCH",
+                f"users/{uid}/health",
+                payload=payload,
+                user_token=user_token,
+                queue_on_failure=False,
+                timeout=2.5,
+            )
+            is not None
+        )
+
+    def save_screening_session(
+        self,
+        uid: str,
+        session_id: str,
+        session_payload: Dict[str, Any],
+        analytics_payload: Optional[Dict[str, Any]] = None,
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        ok = (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/screening/sessions/{session_id}",
+                payload=session_payload,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+        if analytics_payload is not None:
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/analytics/{session_id}",
+                payload=analytics_payload,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+        return ok
+
+    def save_health_report(
+        self,
+        uid: str,
+        report_id: str,
+        report_payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/health/reports/{report_id}",
+                payload=report_payload,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def save_health_trends(
+        self,
+        uid: str,
+        trends_payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/health/trends/latest",
+                payload=trends_payload,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def fetch_screening_sessions(self, uid: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return []
+        items: List[Dict[str, Any]] = []
+        data = self._request_sync("GET", f"users/{uid}/screening/sessions", user_token=user_token, queue_on_failure=False)
+        if isinstance(data, dict):
+            for sid, item in data.items():
+                if isinstance(item, dict):
+                    item.setdefault("session_id", sid)
+                    item.setdefault("owner_uid", uid)
+                    items.append(item)
+        items.sort(key=lambda x: str(x.get("started_at", "")), reverse=True)
+        return items
+
+    def fetch_health_reports(self, uid: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return []
+        items: List[Dict[str, Any]] = []
+        data = self._request_sync("GET", f"users/{uid}/health/reports", user_token=user_token, queue_on_failure=False)
+        if isinstance(data, dict):
+            for rid, item in data.items():
+                if isinstance(item, dict):
+                    item.setdefault("report_id", rid)
+                    item.setdefault("owner_uid", uid)
+                    items.append(item)
+        items.sort(key=lambda x: str(x.get("created_at", "")), reverse=True)
+        return items
+
+    # --- Universal Ecosystem Sync Helpers (Settings, Audit Logs, Registered Devices) ---
+
+    def save_account_settings(
+        self,
+        uid: str,
+        payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        data = dict(payload)
+        data["uid"] = uid
+        data.setdefault("updated_at", datetime.now(timezone.utc).isoformat())
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/settings",
+                payload=data,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def fetch_account_settings(self, uid: str, user_token: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return None
+        data = self._request_sync("GET", f"users/{uid}/settings", user_token=user_token, queue_on_failure=False)
+        return data if isinstance(data, dict) else None
+
+    def save_audit_log(
+        self,
+        uid: str,
+        audit_id: str,
+        payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        data = dict(payload)
+        data["audit_id"] = audit_id
+        data["uid"] = uid
+        data.setdefault("timestamp", datetime.now(timezone.utc).isoformat())
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/audit_logs/{audit_id}",
+                payload=data,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def fetch_audit_logs(self, uid: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return []
+        items: List[Dict[str, Any]] = []
+        data = self._request_sync("GET", f"users/{uid}/audit_logs", user_token=user_token, queue_on_failure=False)
+        if isinstance(data, dict):
+            for aid, item in data.items():
+                if isinstance(item, dict):
+                    item.setdefault("audit_id", aid)
+                    item.setdefault("uid", uid)
+                    items.append(item)
+        items.sort(key=lambda x: str(x.get("timestamp", "")), reverse=True)
+        return items
+
+    def save_registered_device(
+        self,
+        uid: str,
+        device_id: str,
+        payload: Dict[str, Any],
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        data = dict(payload)
+        data["device_id"] = device_id
+        data["owner_uid"] = uid
+        data.setdefault("updated_at", datetime.now(timezone.utc).isoformat())
+        return (
+            self._request_sync(
+                "PUT",
+                f"users/{uid}/devices/{device_id}",
+                payload=data,
+                user_token=user_token,
+                queue_on_failure=True,
+            )
+            is not None
+        )
+
+    def delete_registered_device(
+        self,
+        uid: str,
+        device_id: str,
+        user_token: Optional[str] = None,
+    ) -> bool:
+        if not self.is_configured or not uid:
+            return False
+        self._request_sync(
+            "DELETE",
+            f"users/{uid}/devices/{device_id}",
+            user_token=user_token,
+            queue_on_failure=False,
+        )
+        return self._connected
+
+    def fetch_registered_devices(self, uid: str, user_token: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self.is_configured or not uid:
+            return []
+        self.flush_offline_queue(user_token=user_token)
+        items: List[Dict[str, Any]] = []
+        data = self._request_sync("GET", f"users/{uid}/devices", user_token=user_token, queue_on_failure=False)
+        if isinstance(data, dict):
+            for did, item in data.items():
+                if isinstance(item, dict):
+                    item.setdefault("device_id", did)
+                    item.setdefault("owner_uid", uid)
+                    items.append(item)
+        items.sort(key=lambda x: str(x.get("updated_at", "")), reverse=True)
+        return items
 
 
 firebase_service = FirebaseSyncService()

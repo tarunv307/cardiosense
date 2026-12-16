@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,13 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Master CardioSense Palette (Royal Medical Blue & Slate)
-        canvas: '#F5F8FC',
-        surface: '#FFFFFF',
+        // Master CardioSense Palette (Royal Medical Blue & Slate, Light/Dark CSS vars)
+        canvas: 'var(--cs-canvas)',
+        surface: 'var(--cs-surface)',
         navy: {
-          DEFAULT: '#0F1E36',
-          secondary: '#4B5E7D',
-          muted: '#687C9E',
+          DEFAULT: 'var(--cs-navy)',
+          secondary: 'var(--cs-navy-sec)',
+          muted: 'var(--cs-navy-muted)',
           dark: '#091222',
         },
         action: {
@@ -22,7 +23,7 @@ export default {
         },
         teal: {
           DEFAULT: '#1E60E2',
-          light: '#EEF4FF',
+          light: 'var(--cs-teal-light)',
           50: '#F0F6FE',
           100: '#DBEAFE',
           200: '#BFDBFE',
@@ -33,22 +34,22 @@ export default {
           800: '#0F317B',
         },
         border: {
-          DEFAULT: '#D8E2F0',
-          subtle: '#D8E2F0',
+          DEFAULT: 'var(--cs-border)',
+          subtle: 'var(--cs-border)',
         },
         status: {
-          success: '#176B45',
-          'success-bg': '#E8F5ED',
-          warning: '#8A5700',
-          'warning-bg': '#FFF4D6',
-          critical: '#B42335',
-          'critical-bg': '#FDEBEC',
-          info: '#1E60E2',
-          'info-bg': '#EEF4FF',
+          success: 'var(--cs-success)',
+          'success-bg': 'var(--cs-success-bg)',
+          warning: 'var(--cs-warning)',
+          'warning-bg': 'var(--cs-warning-bg)',
+          critical: 'var(--cs-critical)',
+          'critical-bg': 'var(--cs-critical-bg)',
+          info: 'var(--cs-info)',
+          'info-bg': 'var(--cs-info-bg)',
         },
         ecg: {
           waveform: '#1E60E2',
-          grid: '#DFE8F5',
+          grid: 'var(--cs-ecg-grid)',
           event: '#B42335',
           sample: '#8A5700',
         },

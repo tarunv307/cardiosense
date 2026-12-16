@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   FileBarChart2,
   Printer,
@@ -13,7 +13,8 @@ import {
   FileText,
   HelpCircle
 } from 'lucide-react';
-import { CompleteAnalysisResult, RecordingMetadata } from '../types/ecg';
+import { CompleteAnalysisResult, DigitalHealthReport, RecordingMetadata } from '../types/ecg';
+import { api } from '../services/api';
 
 interface ReportsPageProps {
   analysis: CompleteAnalysisResult | null;
@@ -31,6 +32,28 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
   onSelectRecording,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [healthReports, setHealthReports] = useState<DigitalHealthReport[]>([]);
+
+  useEffect(() => {
+    api
+      .getHealthReports()
+      .then(setHealthReports)
+      .catch(() => {});
+  }, [analysis?.recording_id]);
+
+  const handleDownloadBinaryPdf = async (reportId: string) => {
+    try {
+      const blob = await api.downloadHealthReportPdf(reportId);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cardiosense_report_${reportId}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('PDF export failed', err);
+    }
+  };
 
   // Draw miniature calibrated ECG rhythm strip on the report
   useEffect(() => {
@@ -385,12 +408,46 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
   if (!analysis) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        <div className="bg-surface rounded-2xl border border-dashed border-border p-12 shadow-card space-y-3">
+      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 text-left">
+        {healthReports.length > 0 && (
+          <div className="bg-surface rounded-2xl border border-border shadow-card p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-navy">Generated Digital Health PDF Reports</h2>
+                <p className="text-xs text-navy-secondary">
+                  Reports generated from timed screening sessions (Outcome 6). Screening support only — not a medical diagnosis.
+                </p>
+              </div>
+              <span className="text-xs font-mono text-navy-muted">{healthReports.length} PDF(s)</span>
+            </div>
+            <div className="divide-y divide-border">
+              {healthReports.map((rep) => (
+                <div key={rep.report_id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="font-bold text-navy">{rep.patient_name} · {rep.screening_level}</div>
+                    <div className="text-navy-secondary font-mono">
+                      {rep.report_id} · BPM: {rep.bpm ?? 'Unavailable'} · {rep.signal_quality_status}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadBinaryPdf(rep.report_id)}
+                    className="px-3.5 py-2 rounded-xl bg-action hover:bg-action-hover text-white font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download PDF
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="bg-surface rounded-2xl border border-dashed border-border p-12 shadow-card space-y-3 text-center">
           <FileBarChart2 className="w-9 h-9 text-navy-secondary mx-auto opacity-60" />
-          <h2 className="text-base font-bold text-navy">No Recording Available for Report</h2>
+          <h2 className="text-base font-bold text-navy">No Recording Selected for Strip Report</h2>
           <p className="text-xs text-navy-secondary max-w-md mx-auto">
-            Connect your ESP32-C3 sensor and save a live session, or upload an ECG recording to generate a printable clinical screening summary.
+            Connect your ESP32-C3 sensor and run a Screening session, or upload an ECG recording to generate a clinical summary.
           </p>
         </div>
       </div>
@@ -403,6 +460,34 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 text-left">
+      {healthReports.length > 0 && (
+        <div className="no-print bg-surface rounded-2xl border border-border p-5 shadow-card space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-navy">Screening Session PDF Reports</h2>
+            <span className="text-[11px] font-mono text-navy-muted">{healthReports.length} report(s)</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {healthReports.slice(0, 4).map((rep) => (
+              <div key={rep.report_id} className="p-3 rounded-xl bg-canvas border border-border flex items-center justify-between gap-2 text-xs">
+                <div className="min-w-0">
+                  <div className="font-bold text-navy truncate">{rep.patient_name} · {rep.screening_level}</div>
+                  <div className="text-[11px] font-mono text-navy-secondary truncate">
+                    {rep.report_id} · BPM {rep.bpm ?? 'Unavailable'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadBinaryPdf(rep.report_id)}
+                  className="px-3 py-1.5 rounded-lg bg-action hover:bg-action-hover text-white font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  PDF
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Action Bar (Hidden in Print) */}
       <div className="no-print bg-surface rounded-2xl border border-border p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">

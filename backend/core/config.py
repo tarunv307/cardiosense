@@ -72,7 +72,21 @@ class Settings:
     auth_required: bool
     emergency_webhook_url: str
     emergency_contact_label: str
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_from_number: str = ""
+    caregiver_otp_webhook_url: str = ""
     project_id_mismatch_warning: Optional[str] = None
+
+    @property
+    def sms_otp_configured(self) -> bool:
+        has_twilio = bool(self.twilio_account_sid and self.twilio_auth_token and self.twilio_from_number)
+        return has_twilio or bool(self.caregiver_otp_webhook_url)
+
+    @property
+    def sos_gateway_configured(self) -> bool:
+        has_twilio = bool(self.twilio_account_sid and self.twilio_auth_token and self.twilio_from_number)
+        return has_twilio or bool(self.emergency_webhook_url)
 
 
 def get_settings() -> Settings:
@@ -112,5 +126,9 @@ def get_settings() -> Settings:
         auth_required=auth_required,
         emergency_webhook_url=os.getenv("EMERGENCY_WEBHOOK_URL", "").strip(),
         emergency_contact_label=os.getenv("EMERGENCY_CONTACT_LABEL", "Primary Caregiver / Emergency Contact").strip(),
+        twilio_account_sid=os.getenv("TWILIO_ACCOUNT_SID", "").strip(),
+        twilio_auth_token=os.getenv("TWILIO_AUTH_TOKEN", "").strip(),
+        twilio_from_number=os.getenv("TWILIO_FROM_NUMBER", "").strip(),
+        caregiver_otp_webhook_url=os.getenv("CAREGIVER_OTP_WEBHOOK_URL", "").strip(),
         project_id_mismatch_warning=mismatch_warning,
     )

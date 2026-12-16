@@ -10,6 +10,20 @@ import {
   FallEvent,
   FirebaseSyncStatus,
   SystemConfig,
+  CaretakerListResponse,
+  CaretakerRecord,
+  SOSEventRecord,
+  ScreeningSessionRecord,
+  ECGQualityReport,
+  HealthScreeningAnalysis,
+  HealthTrendsResponse,
+  DigitalHealthReport,
+  ScreeningTimeAnalyticsResponse,
+  ProductCatalogItem,
+  RegisteredDeviceRecord,
+  AccountSettingsRecord,
+  FirmwareReleaseInfo,
+  AuditLogEntry,
 } from '../types/ecg';
 import { firebaseAuth } from './firebaseAuth';
 
@@ -249,6 +263,394 @@ export const api = {
   }> {
     const res = await authFetch(`${API_BASE}/firebase/history`);
     if (!res.ok) throw new Error('Failed to fetch Firebase history');
+    return res.json();
+  },
+
+  // Caretakers & Verified SOS Notifications (/api/v1/*)
+  async getCaretakers(): Promise<CaretakerListResponse> {
+    const res = await authFetch(`${API_BASE}/v1/caretakers`);
+    if (!res.ok) throw new Error('Failed to load caretakers');
+    return res.json();
+  },
+
+  async createCaretaker(payload: {
+    name: string;
+    country_code: string;
+    phone_number: string;
+    relationship: string;
+    is_primary: boolean;
+  }): Promise<CaretakerRecord> {
+    const res = await authFetch(`${API_BASE}/v1/caretakers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to add caretaker' }));
+      throw new Error(err.detail || 'Failed to add caretaker');
+    }
+    return res.json();
+  },
+
+  async updateCaretaker(
+    caretakerId: string,
+    payload: {
+      name?: string;
+      country_code?: string;
+      phone_number?: string;
+      relationship?: string;
+      is_primary?: boolean;
+      sos_enabled?: boolean;
+    }
+  ): Promise<CaretakerRecord> {
+    const res = await authFetch(`${API_BASE}/v1/caretakers/${encodeURIComponent(caretakerId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to update caretaker' }));
+      throw new Error(err.detail || 'Failed to update caretaker');
+    }
+    return res.json();
+  },
+
+  async deleteCaretaker(caretakerId: string): Promise<void> {
+    const res = await authFetch(`${API_BASE}/v1/caretakers/${encodeURIComponent(caretakerId)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to delete caretaker' }));
+      throw new Error(err.detail || 'Failed to delete caretaker');
+    }
+  },
+
+  async verifyCaretakerPhone(payload: {
+    caretaker_id: string;
+    action: 'send' | 'confirm';
+    otp_code?: string;
+    enable_sos_on_verify?: boolean;
+  }): Promise<{
+    caretaker: CaretakerRecord;
+    sms_sent: boolean;
+    provider_configured: boolean;
+    message: string;
+  }> {
+    const res = await authFetch(`${API_BASE}/v1/caretakers/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Phone verification failed' }));
+      throw new Error(err.detail || 'Phone verification failed');
+    }
+    return res.json();
+  },
+
+  async getSosHistory(): Promise<SOSEventRecord[]> {
+    const res = await authFetch(`${API_BASE}/v1/sos/history`);
+    if (!res.ok) throw new Error('Failed to load SOS delivery history');
+    return res.json();
+  },
+
+  async triggerSos(payload: {
+    fall_id?: string;
+    device_id?: string;
+    trigger_source?: string;
+    note?: string;
+    caretaker_ids?: string[];
+  }): Promise<SOSEventRecord> {
+    const res = await authFetch(`${API_BASE}/v1/sos/trigger`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to trigger SOS' }));
+      throw new Error(err.detail || 'Failed to trigger SOS');
+    }
+    return res.json();
+  },
+
+  async cancelSos(payload: {
+    sos_id?: string;
+    fall_id?: string;
+    reason?: string;
+  }): Promise<SOSEventRecord> {
+    const res = await authFetch(`${API_BASE}/v1/sos/cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to cancel SOS' }));
+      throw new Error(err.detail || 'Failed to cancel SOS');
+    }
+    return res.json();
+  },
+
+  async escalateSos(payload: {
+    sos_id: string;
+    note?: string;
+  }): Promise<SOSEventRecord> {
+    const res = await authFetch(`${API_BASE}/v1/sos/escalate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to escalate SOS' }));
+      throw new Error(err.detail || 'Failed to escalate SOS');
+    }
+    return res.json();
+  },
+
+  // PS-01 Screening, Quality, Trends, Reports & Time Analytics (/api/v1/*)
+  async startScreening(payload: {
+    device_id?: string;
+    patient_name: string;
+    patient_id?: string;
+    patient_age?: number;
+    manual_benchmark_sec?: number;
+    notes?: string;
+  }): Promise<ScreeningSessionRecord> {
+    const res = await authFetch(`${API_BASE}/v1/screening/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to start screening' }));
+      throw new Error(err.detail || 'Failed to start screening');
+    }
+    return res.json();
+  },
+
+  async stopScreening(payload: {
+    session_id: string;
+    recording_id?: string;
+  }): Promise<{
+    session: ScreeningSessionRecord;
+    analysis: HealthScreeningAnalysis;
+    report: DigitalHealthReport;
+  }> {
+    const res = await authFetch(`${API_BASE}/v1/screening/stop`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to stop screening' }));
+      throw new Error(err.detail || 'Failed to stop screening');
+    }
+    return res.json();
+  },
+
+  async getEcgQuality(params?: { deviceId?: string; recordingId?: string }): Promise<ECGQualityReport> {
+    const qs = new URLSearchParams();
+    if (params?.deviceId) qs.set('device_id', params.deviceId);
+    if (params?.recordingId) qs.set('recording_id', params.recordingId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    const res = await authFetch(`${API_BASE}/v1/ecg/quality${suffix}`);
+    if (!res.ok) throw new Error('Failed to check ECG quality');
+    return res.json();
+  },
+
+  async analyzeHealth(payload: { recording_id?: string; device_id?: string }): Promise<HealthScreeningAnalysis> {
+    const res = await authFetch(`${API_BASE}/v1/health/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Health analysis failed' }));
+      throw new Error(err.detail || 'Health analysis failed');
+    }
+    return res.json();
+  },
+
+  async getHealthTrends(): Promise<HealthTrendsResponse> {
+    const res = await authFetch(`${API_BASE}/v1/health/trends`);
+    if (!res.ok) throw new Error('Failed to load health trends');
+    return res.json();
+  },
+
+  async getHealthAlerts(): Promise<{
+    unified_alerts: {
+      id: string;
+      kind: string;
+      level: string;
+      title: string;
+      detail: string;
+      timestamp: string;
+      status: string;
+    }[];
+    live_quality: ECGQualityReport;
+  }> {
+    const res = await authFetch(`${API_BASE}/v1/health/alerts`);
+    if (!res.ok) throw new Error('Failed to load unified health alerts');
+    return res.json();
+  },
+
+  async getHealthReports(): Promise<DigitalHealthReport[]> {
+    const res = await authFetch(`${API_BASE}/v1/health/reports`);
+    if (!res.ok) throw new Error('Failed to load digital health reports');
+    return res.json();
+  },
+
+  async downloadHealthReportPdf(reportId: string): Promise<Blob> {
+    const res = await authFetch(`${API_BASE}/v1/health/reports/${encodeURIComponent(reportId)}/pdf`);
+    if (!res.ok) throw new Error('Failed to export PDF report');
+    return res.blob();
+  },
+
+  async getScreeningAnalytics(): Promise<ScreeningTimeAnalyticsResponse> {
+    const res = await authFetch(`${API_BASE}/v1/screening/analytics`);
+    if (!res.ok) throw new Error('Failed to load screening time analytics');
+    return res.json();
+  },
+
+  // Universal Ecosystem APIs (/api/v1/*)
+  async getPublicProducts(): Promise<ProductCatalogItem[]> {
+    const res = await fetch(`${API_BASE}/v1/products`);
+    if (!res.ok) throw new Error('Failed to load product catalog');
+    return res.json();
+  },
+
+  async getFirmwareReleases(productId?: string): Promise<FirmwareReleaseInfo[]> {
+    const qs = productId ? `?product_id=${encodeURIComponent(productId)}` : '';
+    const res = await fetch(`${API_BASE}/v1/firmware/releases${qs}`);
+    if (!res.ok) throw new Error('Failed to load firmware releases');
+    return res.json();
+  },
+
+  async submitContactInquiry(payload: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }): Promise<{ accepted: boolean; inquiry_id: string; received_at: string; note: string }> {
+    const res = await fetch(`${API_BASE}/v1/support/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Contact submission failed' }));
+      throw new Error(err.detail || 'Contact submission failed');
+    }
+    return res.json();
+  },
+
+  async getRegisteredDevices(): Promise<RegisteredDeviceRecord[]> {
+    const res = await authFetch(`${API_BASE}/v1/devices`);
+    if (!res.ok) throw new Error('Failed to load registered devices');
+    return res.json();
+  },
+
+  async registerDevice(payload: {
+    device_id: string;
+    product_id?: string;
+    nickname?: string;
+    hardware_version?: string;
+    firmware_version?: string;
+  }): Promise<RegisteredDeviceRecord> {
+    const res = await authFetch(`${API_BASE}/v1/devices`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to register device' }));
+      throw new Error(err.detail || 'Failed to register device');
+    }
+    return res.json();
+  },
+
+  async pairDevice(deviceId: string, transport: 'BLE' | 'WIFI' = 'BLE'): Promise<RegisteredDeviceRecord> {
+    const res = await authFetch(`${API_BASE}/v1/devices/pair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_id: deviceId, transport }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to pair device' }));
+      throw new Error(err.detail || 'Failed to pair device');
+    }
+    return res.json();
+  },
+
+  async unpairDevice(deviceId: string): Promise<RegisteredDeviceRecord> {
+    const res = await authFetch(`${API_BASE}/v1/devices/${encodeURIComponent(deviceId)}/unpair`, {
+      method: 'POST',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to unpair device' }));
+      throw new Error(err.detail || 'Failed to unpair device');
+    }
+    return res.json();
+  },
+
+  async removeRegisteredDevice(deviceId: string): Promise<{ deleted: boolean; device_id: string }> {
+    const res = await authFetch(`${API_BASE}/v1/devices/${encodeURIComponent(deviceId)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to remove device' }));
+      throw new Error(err.detail || 'Failed to remove device');
+    }
+    return res.json();
+  },
+
+  async recordWifiProvisioning(payload: {
+    device_id: string;
+    ssid: string;
+    channel?: string;
+    provisioned?: boolean;
+  }): Promise<RegisteredDeviceRecord> {
+    const res = await authFetch(`${API_BASE}/v1/connectivity/wifi-provision`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to save Wi-Fi provisioning status' }));
+      throw new Error(err.detail || 'Failed to save Wi-Fi provisioning status');
+    }
+    return res.json();
+  },
+
+  async getAccountSettings(): Promise<AccountSettingsRecord> {
+    const res = await authFetch(`${API_BASE}/v1/settings/account`);
+    if (!res.ok) throw new Error('Failed to load account settings');
+    return res.json();
+  },
+
+  async updateAccountSettings(payload: {
+    display_name?: string;
+    theme?: 'light' | 'dark';
+    default_device_id?: string;
+    notify_fall_alerts?: boolean;
+    notify_quality_warnings?: boolean;
+    notify_rhythm_alerts?: boolean;
+    emergency_contact_note?: string;
+  }): Promise<AccountSettingsRecord> {
+    const res = await authFetch(`${API_BASE}/v1/settings/account`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Failed to update account settings' }));
+      throw new Error(err.detail || 'Failed to update account settings');
+    }
+    return res.json();
+  },
+
+  async getAuditLogs(limit: number = 50): Promise<AuditLogEntry[]> {
+    const res = await authFetch(`${API_BASE}/v1/users/audit-logs?limit=${limit}`);
+    if (!res.ok) throw new Error('Failed to load audit logs');
     return res.json();
   },
 };

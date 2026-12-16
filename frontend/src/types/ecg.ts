@@ -355,3 +355,279 @@ export interface AuthUserProfile {
   photoURL: string | null;
 }
 
+export type CaretakerVerificationStatus =
+  | 'UNVERIFIED'
+  | 'PENDING_CODE'
+  | 'VERIFIED'
+  | 'PROVIDER_UNAVAILABLE'
+  | 'FAILED';
+
+export type DeliveryStatus =
+  | 'SENT'
+  | 'FAILED'
+  | 'NOT_DISPATCHED_NO_PROVIDER'
+  | 'SKIPPED_UNVERIFIED';
+
+export type SOSStatus =
+  | 'ACTIVE'
+  | 'DISPATCHED'
+  | 'PARTIAL'
+  | 'ESCALATED'
+  | 'CANCELLED'
+  | 'NO_VERIFIED_RECIPIENTS'
+  | 'NO_PROVIDER';
+
+export interface CaretakerRecord {
+  caretaker_id: string;
+  owner_uid: string;
+  name: string;
+  country_code: string;
+  phone_number: string;
+  phone_e164: string;
+  relationship: string;
+  is_primary: boolean;
+  sos_enabled: boolean;
+  verification_status: CaretakerVerificationStatus;
+  verification_provider_configured: boolean;
+  verification_note?: string | null;
+  verified_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CaretakerListResponse {
+  caretakers: CaretakerRecord[];
+  sms_provider_configured: boolean;
+  sos_gateway_configured: boolean;
+}
+
+export interface CaretakerDeliveryReceipt {
+  caretaker_id: string;
+  name: string;
+  phone_e164: string;
+  relationship: string;
+  is_primary: boolean;
+  delivery_status: DeliveryStatus;
+  detail: string;
+  attempted_at: string;
+}
+
+export interface SOSEventRecord {
+  sos_id: string;
+  owner_uid: string;
+  fall_id?: string | null;
+  device_id?: string | null;
+  trigger_source: string;
+  status: SOSStatus;
+  note?: string | null;
+  receipts: CaretakerDeliveryReceipt[];
+  created_at: string;
+  updated_at: string;
+  resolved_at?: string | null;
+}
+
+export type ScreeningLevel =
+  | 'NORMAL'
+  | 'REVIEW_RECOMMENDED'
+  | 'URGENT_EVALUATION'
+  | 'REPEAT_MEASUREMENT';
+
+export interface ECGQualityReport {
+  device_id?: string | null;
+  recording_id?: string | null;
+  quality_label: string;
+  reason: string;
+  ai_action: string;
+  sqi_score?: number | null;
+  snr_db?: number | null;
+  lead_off?: boolean | null;
+  motion_interference_detected: boolean;
+  missing_packets_count: number;
+  packet_loss_percent: number;
+  repeat_measurement_recommended: boolean;
+  assessed_at: string;
+}
+
+export interface HealthScreeningAnalysis {
+  analysis_id: string;
+  owner_uid: string;
+  recording_id?: string | null;
+  device_id?: string | null;
+  screening_level: ScreeningLevel;
+  screening_label: string;
+  bpm?: number | null;
+  quality_report: ECGQualityReport;
+  observations: string[];
+  recommendation: string;
+  alert_classification: string;
+  screening_disclaimer: string;
+  scope_limitation: string;
+  analyzed_at: string;
+}
+
+export interface HealthTrendsResponse {
+  owner_uid: string;
+  total_sessions_analyzed: number;
+  comparison: {
+    previous_bpm?: number | null;
+    current_bpm?: number | null;
+    delta_bpm?: number | null;
+    percent_change?: number | null;
+    significant_change_detected: boolean;
+    observation: string;
+    recommendation: string;
+  };
+  daily_trends: {
+    date: string;
+    sessions_count: number;
+    avg_bpm?: number | null;
+    min_bpm?: number | null;
+    max_bpm?: number | null;
+    avg_sqi?: number | null;
+  }[];
+  weekly_trends: {
+    week: string;
+    sessions_count: number;
+    avg_bpm?: number | null;
+    avg_sqi?: number | null;
+  }[];
+  quality_history: {
+    session_id: string;
+    name: string;
+    timestamp: string;
+    bpm?: number | null;
+    sqi_score: number;
+    quality_status: string;
+    screening_category: string;
+  }[];
+}
+
+export interface DigitalHealthReport {
+  report_id: string;
+  owner_uid: string;
+  session_id: string;
+  recording_id?: string | null;
+  patient_name: string;
+  patient_id?: string | null;
+  patient_age?: number | null;
+  device_id?: string | null;
+  bpm?: number | null;
+  waveform_summary: string;
+  signal_quality_status: string;
+  sqi_score?: number | null;
+  historical_trend_summary: string;
+  ai_observations: string[];
+  screening_level: ScreeningLevel;
+  alert_classification: string;
+  professional_review_recommendation: string;
+  screening_disclaimer: string;
+  scope_limitation: string;
+  automated_duration_sec?: number | null;
+  created_at: string;
+}
+
+export interface ScreeningSessionRecord {
+  session_id: string;
+  owner_uid: string;
+  device_id: string;
+  patient_name: string;
+  patient_id?: string | null;
+  patient_age?: number | null;
+  notes?: string | null;
+  status: string;
+  started_at: string;
+  completed_at?: string | null;
+  automated_duration_sec?: number | null;
+  manual_benchmark_sec: number;
+  time_saved_sec?: number | null;
+  time_saved_percent?: number | null;
+  recording_id?: string | null;
+  report_id?: string | null;
+  screening_level?: ScreeningLevel | null;
+  bpm?: number | null;
+}
+
+export interface ScreeningTimeAnalyticsResponse {
+  owner_uid: string;
+  total_completed_sessions: number;
+  avg_automated_duration_sec?: number | null;
+  manual_benchmark_sec: number;
+  avg_time_saved_sec?: number | null;
+  avg_time_saved_percent?: number | null;
+  note: string;
+  sessions: ScreeningSessionRecord[];
+}
+
+export type UserRole = 'USER' | 'CARETAKER' | 'ADMIN';
+
+export interface ProductCatalogItem {
+  product_id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  status: 'PRODUCTION_HARDWARE' | 'IN_DEVELOPMENT';
+  category: string;
+  sensors: string[];
+  connectivity: string[];
+  mcu: string;
+  latest_firmware_version: string;
+  hardware_version: string;
+  ble_service_uuid?: string | null;
+  summary: string;
+  safety_note: string;
+}
+
+export interface RegisteredDeviceRecord {
+  device_id: string;
+  product_id: string;
+  owner_uid: string;
+  nickname: string;
+  hardware_version: string;
+  firmware_version: string;
+  ble_status: string;
+  wifi_status: string;
+  cloud_status: string;
+  pairing_status: string;
+  wifi_ssid?: string | null;
+  last_sync_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountSettingsRecord {
+  uid: string;
+  display_name?: string | null;
+  email?: string | null;
+  role: UserRole;
+  theme: 'light' | 'dark';
+  default_device_id: string;
+  notify_fall_alerts: boolean;
+  notify_quality_warnings: boolean;
+  notify_rhythm_alerts: boolean;
+  emergency_contact_note?: string | null;
+  updated_at: string;
+}
+
+export interface FirmwareReleaseInfo {
+  product_id: string;
+  version: string;
+  released_at: string;
+  mcu: string;
+  sampling_rate_hz: number;
+  imu_rate_hz: number;
+  ble_service_uuid: string;
+  ble_telemetry_uuid: string;
+  ble_wifi_prov_uuid: string;
+  features: string[];
+  safety_notice: string;
+}
+
+export interface AuditLogEntry {
+  audit_id: string;
+  uid: string;
+  action: string;
+  resource: string;
+  detail: string;
+  timestamp: string;
+}
+

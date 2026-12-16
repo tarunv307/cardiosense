@@ -6,6 +6,9 @@ import {
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
   signOut,
   onAuthStateChanged,
   onIdTokenChanged,
@@ -106,7 +109,19 @@ function formatAuthError(err: any): string {
   if (code === 'auth/invalid-api-key') {
     return 'Invalid VITE_FIREBASE_API_KEY. Verify the Web API Key in Firebase Console -> Project Settings.';
   }
-  return err?.message || 'Google authentication failed.';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Invalid email or password. Please double-check your credentials.';
+  }
+  if (code === 'auth/email-already-in-use') {
+    return 'An account with this email already exists. Try signing in instead.';
+  }
+  if (code === 'auth/weak-password') {
+    return 'Password should be at least 6 characters long.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email/Password sign-in is disabled in Firebase Console. Enable Email/Password provider or use Google Sign-In.';
+  }
+  return err?.message || 'Authentication failed.';
 }
 
 type Listener = (state: FirebaseAuthState) => void;
@@ -192,6 +207,62 @@ class CardioAuthService {
         await signInWithRedirect(firebaseAuthInstance, googleProvider);
         return true;
       }
+      this.updateState({
+        loading: false,
+        error: formatAuthError(err),
+      });
+      return false;
+    }
+  }
+
+  async signInWithEmail(email: string, password: string): Promise<boolean> {
+    if (!firebaseAuthInstance) {
+      this.updateState({ error: 'Firebase Web Auth is not configured.' });
+      return false;
+    }
+    this.updateState({ error: null, loading: true });
+    try {
+      const cred = await signInWithEmailAndPassword(firebaseAuthInstance, email.trim(), password);
+      this.currentUserObj = cred.user;
+      this.updateState({
+        loading: false,
+        user: mapUser(cred.user),
+        error: null,
+      });
+      return true;
+    } catch (err: any) {
+      this.updateState({
+        loading: false,
+        error: formatAuthError(err),
+      });
+      return false;
+    }
+  }
+
+  async registerWithEmail(displayName: string, email: string, password: string): Promise<boolean> {
+    if (!firebaseAuthInstance) {
+      this.updateState({ error: 'Firebase Web Auth is not configured.' });
+      return false;
+    }
+    this.updateState({ error: null, loading: true });
+    try {
+      const cred = await createUserWithEmailAndPassword(firebaseAuthInstance, email.trim(), password);
+      if (displayName.trim()) {
+        await updateProfile(cred.user, { displayName: displayName.trim() });
+      }
+      this.currentUserObj = cred.user;
+      this.updateState({
+        loading: false,
+        user: {
+          uid: cred.user.uid,
+          email: cred.user.email,
+          displayName: displayName.trim() || cred.user.displayName,
+          photoURL: cred.user.photoURL,
+        },
+        error: null,
+      });
+      return true;
+    } catch (err: any) {
       this.updateState({
         loading: false,
         error: formatAuthError(err),

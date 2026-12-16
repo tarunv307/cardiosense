@@ -3,6 +3,7 @@ import { HardwareTelemetryPacket, MPU6050Sample } from '../types/ecg';
 
 export const CARDIOSENSE_SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
 export const TELEMETRY_CHAR_UUID = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+export const WIFI_PROV_CHAR_UUID = 'beb5483f-36e1-4688-b7f5-ea07361b26a8';
 
 export interface BLEConnectionState {
   supported: boolean;
@@ -21,6 +22,7 @@ type PacketListener = (packet: HardwareTelemetryPacket) => void;
 class CardioBLEService {
   private device: any = null;
   private characteristic: any = null;
+  private wifiProvCharacteristic: any = null;
   private manualDisconnect = false;
   private reconnectAttempts = 0;
   private reconnectTimer: number | null = null;
@@ -108,6 +110,11 @@ class CardioBLEService {
       const server = await this.device.gatt.connect();
       const service = await server.getPrimaryService(CARDIOSENSE_SERVICE_UUID);
       const char = await service.getCharacteristic(TELEMETRY_CHAR_UUID);
+      try {
+        this.wifiProvCharacteristic = await service.getCharacteristic(WIFI_PROV_CHAR_UUID);
+      } catch {
+        this.wifiProvCharacteristic = null;
+      }
 
       this.characteristic = char;
       char.addEventListener('characteristicvaluechanged', (ev: any) => {
@@ -335,6 +342,51 @@ class CardioBLEService {
       if (this.offlineQueue.length < 50) {
         this.offlineQueue.push(merged);
       }
+    }
+  }
+
+  async provisionWifiOverBle(
+    ssid: string,
+    password: string,
+    targetDeviceId: string = 'esp32c3-patch-01'
+  ): Promise<{ ok: boolean; error?: string }> {
+    const cleanSsid = ssid.trim();
+    if (!cleanSsid) {
+      return { ok: false, error: 'Wi-Fi SSID cannot be empty.' };
+    }
+    if (typeof navigator === 'undefined' || !('bluetooth' in navigator)) {
+      return {
+        ok: false,
+        error:
+          'Web Bluetooth is unavailable on this browser. Use Desktop Chrome/Edge or Android Chrome, or configure WIFI_SSID in firmware.',
+      };
+    }
+
+    if (!this.state.connected) {
+      const ok = await this.connect(targetDeviceId);
+      if (!ok) {
+        return { ok: false, error: this.state.lastError || 'Connect to the ESP32-C3 device over BLE first.' };
+      }
+    }
+
+    if (!this.wifiProvCharacteristic) {
+      return {
+        ok: false,
+        error:
+          'Connected firmware does not expose the BLE Wi-Fi provisioning characteristic (requires CardioSense Firmware >= 3.1.0).',
+      };
+    }
+
+    try {
+      const encoder = new TextEncoder();
+      const payload = encoder.encode(`${cleanSsid}\n${password}`);
+      await this.wifiProvCharacteristic.writeValue(payload);
+      return { ok: true };
+    } catch (err: any) {
+      return {
+        ok: false,
+        error: err?.message || 'Failed to write Wi-Fi credentials over BLE GATT.',
+      };
     }
   }
 }

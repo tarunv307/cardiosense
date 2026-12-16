@@ -2,30 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --cs-canvas: #F5F8FC;
+  --cs-surface: #FFFFFF;
+  --cs-navy: #0F1E36;
+  --cs-navy-sec: #4B5E7D;
+  --cs-navy-muted: #687C9E;
+  --cs-border: #D8E2F0;
+  --cs-teal-light: #EEF4FF;
+  --cs-ecg-grid: #DFE8F5;
+  --cs-success: #176B45;
+  --cs-success-bg: #E8F5ED;
+  --cs-warning: #8A5700;
+  --cs-warning-bg: #FFF4D6;
+  --cs-critical: #B42335;
+  --cs-critical-bg: #FDEBEC;
+  --cs-info: #1E60E2;
+  --cs-info-bg: #EEF4FF;
+}
+
+.dark {
+  --cs-canvas: #091220;
+  --cs-surface: #111C2F;
+  --cs-navy: #EDF3FC;
+  --cs-navy-sec: #9CB0CE;
+  --cs-navy-muted: #7C92B5;
+  --cs-border: #1F3252;
+  --cs-teal-light: #162849;
+  --cs-ecg-grid: #1B2D4B;
+  --cs-success: #34D399;
+  --cs-success-bg: rgba(16, 185, 129, 0.14);
+  --cs-warning: #FBBF24;
+  --cs-warning-bg: rgba(245, 158, 11, 0.15);
+  --cs-critical: #FB7185;
+  --cs-critical-bg: rgba(244, 63, 94, 0.16);
+  --cs-info: #60A5FA;
+  --cs-info-bg: rgba(59, 130, 246, 0.16);
+}
+
 @layer base {
   body {
-    background-color: #F5F8FC;
-    color: #0F1E36;
-    @apply font-sans antialiased;
+    background-color: var(--cs-canvas);
+    color: var(--cs-navy);
+    @apply font-sans antialiased transition-colors duration-150;
   }
 }
 
 @layer utilities {
   .bg-canvas {
-    background-color: #F5F8FC;
+    background-color: var(--cs-canvas);
   }
   .bg-surface {
-    background-color: #FFFFFF;
+    background-color: var(--cs-surface);
   }
   .bg-grid-medical {
-    background-image: radial-gradient(#DFE8F5 1.1px, transparent 1.1px);
+    background-image: radial-gradient(var(--cs-ecg-grid) 1.1px, transparent 1.1px);
     background-size: 24px 24px;
   }
   .bg-clinical-glow {
-    background: radial-gradient(circle at 15% 15%, rgba(30, 96, 226, 0.045) 0%, transparent 45%),
-                radial-gradient(circle at 85% 85%, rgba(21, 66, 161, 0.035) 0%, transparent 45%),
-                #F5F8FC;
+    background: radial-gradient(circle at 15% 15%, rgba(30, 96, 226, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(21, 66, 161, 0.06) 0%, transparent 45%),
+                var(--cs-canvas);
   }
+}
+
+/* Ensure secondary light utility surfaces adapt cleanly in dark theme */
+.dark .bg-white {
+  background-color: #132138;
+}
+.dark .bg-slate-50 {
+  background-color: #0E192B;
+}
+.dark .bg-slate-100 {
+  background-color: #16243D;
+}
+.dark .hover\:bg-slate-50:hover {
+  background-color: #172742;
+}
+.dark .hover\:bg-slate-100:hover {
+  background-color: #1D3052;
 }
 
 /* Custom scrollbars for clinical monitoring workspaces */
@@ -35,16 +90,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F5F8FC;
+  background: var(--cs-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D8E2F0;
+  background: var(--cs-border);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4B5E7D;
+  background: var(--cs-navy-sec);
 }
 
 /* Print styling for clinical reports */

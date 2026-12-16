@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://cardiosense-fx0k.onrender.com/sitemap.xml

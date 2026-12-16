@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { TopNav, MainNavTab } from './components/layout/TopNav';
+import { Sidebar } from './components/layout/Sidebar';
 import { DeviceModal } from './components/layout/DeviceModal';
 import { UploadModal } from './components/common/UploadModal';
 import { FallAlertModal } from './components/common/FallAlertModal';
@@ -12,6 +13,14 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AlertsPage } from './pages/AlertsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { EvidenceCenterPage } from './pages/EvidenceCenterPage';
+import { CaretakersPage } from './pages/CaretakersPage';
+import { ScreeningPage } from './pages/ScreeningPage';
+import { HealthTrendsPage } from './pages/HealthTrendsPage';
+import { ClinicDashboardPage } from './pages/ClinicDashboardPage';
+import { DevicesPage } from './pages/DevicesPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { PublicSitePages } from './pages/public/PublicSitePages';
+import { PublicRoutePath } from './shared/layouts/PublicLayout';
 
 import {
   RecordingMetadata,
@@ -24,12 +33,19 @@ import {
 import { api } from './services/api';
 import { firebaseAuth, FirebaseAuthState } from './services/firebaseAuth';
 import { pwaService, PWAState } from './services/pwaService';
+import { themeService, ThemeMode } from './services/themeService';
 import { PWABanner } from './components/common/PWABanner';
 
 const PROTECTED_TABS: MainNavTab[] = [
+  'screening',
   'monitoring',
   'live',
   'analysis',
+  'trends',
+  'devices',
+  'settings',
+  'caretakers',
+  'clinic',
   'analytics',
   'recordings',
   'history',
@@ -39,8 +55,14 @@ const PROTECTED_TABS: MainNavTab[] = [
 
 const VALID_TABS: MainNavTab[] = [
   'overview',
+  'screening',
   'monitoring',
   'analysis',
+  'trends',
+  'devices',
+  'settings',
+  'caretakers',
+  'clinic',
   'analytics',
   'recordings',
   'alerts',
@@ -49,6 +71,32 @@ const VALID_TABS: MainNavTab[] = [
   'live',
   'history',
 ];
+
+const PUBLIC_ROUTE_PATHS: PublicRoutePath[] = [
+  '/',
+  '/about',
+  '/products',
+  '/products/cardiosense-ecg',
+  '/features',
+  '/how-it-works',
+  '/technology',
+  '/docs',
+  '/support',
+  '/contact',
+  '/login',
+  '/register',
+];
+
+function getInitialPublicPath(): PublicRoutePath | null {
+  if (typeof window === 'undefined') return '/';
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('tab')) return null;
+  const pathname = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+  if ((PUBLIC_ROUTE_PATHS as string[]).includes(pathname)) {
+    return pathname as PublicRoutePath;
+  }
+  return null;
+}
 
 function getInitialTabFromUrl(): MainNavTab {
   if (typeof window === 'undefined') return 'overview';
@@ -60,11 +108,28 @@ function getInitialTabFromUrl(): MainNavTab {
 }
 
 export function App() {
+  const [publicPath, setPublicPath] = useState<PublicRoutePath | null>(getInitialPublicPath);
   const [currentTab, setCurrentTab] = useState<MainNavTab>(getInitialTabFromUrl);
   const [pwaState, setPwaState] = useState<PWAState>(() => pwaService.getState());
+  const [theme, setTheme] = useState<ThemeMode>(() => themeService.getTheme());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
+  const [verifiedCaretakersCount, setVerifiedCaretakersCount] = useState<number>(0);
+  const [totalCaretakersCount, setTotalCaretakersCount] = useState<number>(0);
 
   useEffect(() => {
-    return pwaService.subscribe(setPwaState);
+    const unsubPwa = pwaService.subscribe(setPwaState);
+    const unsubTheme = themeService.subscribe(setTheme);
+    const handlePop = () => {
+      setPublicPath(getInitialPublicPath());
+      setCurrentTab(getInitialTabFromUrl());
+    };
+    window.addEventListener('popstate', handlePop);
+    return () => {
+      unsubPwa();
+      unsubTheme();
+      window.removeEventListener('popstate', handlePop);
+    };
   }, []);
   const [recordings, setRecordings] = useState<RecordingMetadata[]>([]);
   const [selectedRecordingId, setSelectedRecordingId] = useState<string>('');
@@ -72,7 +137,7 @@ export function App() {
   const [isLoadingAnalysis, setIsLoadingAnalysis] = useState<boolean>(false);
 
   // Firebase Auth State (Google Sign-In)
-  const [authState, setAuthState] = useState<FirebaseAuthState>(firebaseAuth.getState());
+  const [authState, setAuthState] = useState<FirebaseAuthState>(() => firebaseAuth.getState());
   const [authRequired, setAuthRequired] = useState<boolean>(true);
   const [projectMismatchWarning, setProjectMismatchWarning] = useState<string | null>(null);
 
@@ -136,12 +201,19 @@ export function App() {
   const refreshHardwareAndCloudStatus = useCallback(async () => {
     if (!isAuthenticatedOrBypassed) return;
     try {
-      const [hw, fb] = await Promise.all([
+      const [hw, fb, ctRes] = await Promise.all([
         api.getHardwareStatus(deviceId),
         api.getFirebaseStatus(),
+        api.getCaretakers().catch(() => null),
       ]);
       setHardwareStatus(hw);
       setFirebaseStatus(fb);
+      if (ctRes) {
+        setTotalCaretakersCount(ctRes.caretakers.length);
+        setVerifiedCaretakersCount(
+          ctRes.caretakers.filter((c) => c.verification_status === 'VERIFIED').length
+        );
+      }
       if (streamMode !== 'demo') {
         setConnectionStatus(hw.connection_status);
         setDataSource(hw.data_source);
@@ -263,6 +335,35 @@ export function App() {
 
   const isRouteBlockedByAuth = PROTECTED_TABS.includes(currentTab) && !isAuthenticatedOrBypassed;
 
+  const navigatePublicPath = useCallback((path: PublicRoutePath) => {
+    setPublicPath(path);
+    if (typeof window !== 'undefined' && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const enterDashboard = useCallback(() => {
+    setPublicPath(null);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  if (publicPath !== null && !((publicPath === '/login' || publicPath === '/register') && authState.user)) {
+    return (
+      <PublicSitePages
+        routePath={publicPath}
+        onNavigatePath={navigatePublicPath}
+        onEnterDashboard={enterDashboard}
+        user={authState.user}
+        theme={theme}
+        onToggleTheme={themeService.toggleTheme}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-canvas text-navy flex flex-col font-sans antialiased text-left">
       <TopNav
@@ -282,11 +383,32 @@ export function App() {
         onInstallApp={() => {
           void pwaService.promptInstall();
         }}
+        onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+        onOpenPublicSite={() => navigatePublicPath('/')}
+        theme={theme}
+        onToggleTheme={themeService.toggleTheme}
       />
 
       <PWABanner pwaState={pwaState} />
 
-      <main className="flex-1 w-full pb-20 lg:pb-8">
+      <div className="flex-1 w-full flex min-w-0">
+        <Sidebar
+          currentTab={currentTab}
+          onSelectTab={setCurrentTab}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+          connectionStatus={connectionStatus}
+          verifiedCaretakersCount={verifiedCaretakersCount}
+          totalCaretakersCount={totalCaretakersCount}
+          theme={theme}
+          onToggleTheme={themeService.toggleTheme}
+          onOpenDeviceModal={() => setIsDeviceModalOpen(true)}
+          onOpenPublicSite={() => navigatePublicPath('/')}
+        />
+
+        <main className="flex-1 min-w-0 pb-20 lg:pb-8">
         {currentTab === 'overview' && (
           <LandingPage
             onNavigate={setCurrentTab}
@@ -347,6 +469,41 @@ export function App() {
               />
             )}
 
+            {currentTab === 'screening' && (
+              <ScreeningPage
+                deviceId={deviceId}
+                hardwareStatus={hardwareStatus}
+                recordings={recordings}
+                onNavigate={setCurrentTab}
+                onOpenDeviceModal={() => setIsDeviceModalOpen(true)}
+                onRefreshRecordings={loadRecordings}
+              />
+            )}
+
+            {currentTab === 'trends' && <HealthTrendsPage onNavigate={setCurrentTab} />}
+
+            {currentTab === 'devices' && (
+              <DevicesPage
+                activeDeviceId={deviceId}
+                onSelectActiveDevice={setDeviceId}
+              />
+            )}
+
+            {currentTab === 'settings' && (
+              <SettingsPage
+                theme={theme}
+                onChangeTheme={(next) => {
+                  if (theme !== next) themeService.toggleTheme();
+                }}
+              />
+            )}
+
+            {currentTab === 'clinic' && <ClinicDashboardPage onNavigate={setCurrentTab} />}
+
+            {currentTab === 'caretakers' && (
+              <CaretakersPage deviceId={deviceId} />
+            )}
+
             {currentTab === 'analytics' && (
               <AnalyticsPage
                 analysis={analysis}
@@ -389,7 +546,8 @@ export function App() {
             )}
           </>
         )}
-      </main>
+        </main>
+      </div>
 
       <DeviceModal
         isOpen={isDeviceModalOpen}
@@ -417,6 +575,7 @@ export function App() {
       <FallAlertModal
         fallEvent={activeFallEvent}
         onUpdated={(updated) => setActiveFallEvent(updated)}
+        onViewCaretakers={() => setCurrentTab('caretakers')}
       />
     </div>
   );

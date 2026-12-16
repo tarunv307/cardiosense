@@ -39,6 +39,52 @@
           "$alertId": {
             ".validate": "newData.hasChildren(['alert_id', 'created_at'])"
           }
+        },
+        "caretakers": {
+          "$caretakerId": {
+            ".validate": "newData.hasChildren(['caretaker_id', 'name', 'phone_e164', 'relationship', 'verification_status', 'updated_at']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+          }
+        },
+        "sos_events": {
+          "$sosId": {
+            ".validate": "newData.hasChildren(['sos_id', 'status', 'created_at', 'updated_at']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+          }
+        },
+        "health": {
+          "ecg": {
+            ".validate": "newData.hasChildren(['updated_at'])"
+          },
+          "bpm": {
+            ".validate": "newData.hasChildren(['updated_at'])"
+          },
+          "motion": {
+            ".validate": "newData.hasChildren(['updated_at'])"
+          },
+          "reports": {
+            "$reportId": {
+              ".validate": "newData.hasChildren(['report_id', 'session_id', 'screening_level', 'created_at']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+            }
+          }
+        },
+        "screening": {
+          "sessions": {
+            "$sessionId": {
+              ".validate": "newData.hasChildren(['session_id', 'status', 'started_at']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+            }
+          }
+        },
+        "analytics": {
+          "$sessionId": {
+            ".validate": "newData.hasChildren(['session_id', 'started_at']) && (!newData.child('owner_uid').exists() || newData.child('owner_uid').val() === $uid)"
+          }
+        },
+        "settings": {
+          ".validate": "newData.hasChildren(['uid', 'updated_at']) && newData.child('uid').val() === $uid"
+        },
+        "audit_logs": {
+          "$auditId": {
+            ".validate": "newData.hasChildren(['audit_id', 'uid', 'action', 'timestamp']) && newData.child('uid').val() === $uid"
+          }
         }
       }
     }

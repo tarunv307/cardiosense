@@ -30,6 +30,9 @@ interface AlertsPageProps {
 export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectRecording, deviceId }) => {
   const [alerts, setAlerts] = useState<RhythmEvent[]>([]);
   const [fallEvents, setFallEvents] = useState<FallEvent[]>([]);
+  const [unifiedAlerts, setUnifiedAlerts] = useState<
+    { id: string; kind: string; level: string; title: string; detail: string; timestamp: string; status: string }[]
+  >([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -44,12 +47,16 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectReco
   const loadAlerts = async () => {
     try {
       setIsLoading(true);
-      const [ecgData, fallData] = await Promise.all([
+      const [ecgData, fallData, unifiedData] = await Promise.all([
         api.getAlerts(),
         api.getFallHistory(deviceId).catch(() => []),
+        api.getHealthAlerts().catch(() => null),
       ]);
       setAlerts(ecgData);
       setFallEvents(fallData);
+      if (unifiedData?.unified_alerts) {
+        setUnifiedAlerts(unifiedData.unified_alerts);
+      }
     } catch (err) {
       console.error('Failed to load alerts', err);
     } finally {
@@ -160,6 +167,30 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectReco
             </div>
           </div>
         </div>
+
+        {unifiedAlerts.length > 0 && (
+          <div className="pt-2 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-navy-muted">
+              Unified PS-01 Quality, Fall &amp; Caretaker SOS Alerts ({unifiedAlerts.length})
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {unifiedAlerts.slice(0, 4).map((ua) => (
+                <div
+                  key={ua.id}
+                  className="p-3 rounded-xl bg-canvas border border-border flex items-start justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-bold text-navy truncate">{ua.title}</div>
+                    <div className="text-[11px] text-navy-secondary truncate">{ua.detail}</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-teal-light text-action font-mono text-[10px] font-bold shrink-0">
+                    {ua.level}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Search & Filter Bar */}

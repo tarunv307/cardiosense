@@ -1,0 +1,14 @@
+# CardioSense_Firmware — Required Libraries & Arduino Board Setup
+# Board: Espressif Systems ESP32 -> ESP32C3 Dev Module
+# Tested Core Libraries (bundled with esp32 Arduino Core 2.x / 3.x):
+#   - Wire (built-in I2C for MPU6050)
+#   - WiFi (built-in STA mode)
+#   - HTTPClient (built-in HTTP/HTTPS client)
+#   - WiFiClientSecure (built-in TLS client with Root CA verification)
+#   - BLEDevice / BLEServer / BLEUtils / BLE2902 (built-in ESP32 BLE stack)
+#   - FreeRTOS (built-in task & queue scheduler)
+#
+# Custom ECG Modules Included in Sketch Directory (no external installs required):
+#   - EcgFilter.h / EcgFilter.cpp
+#   - RPeakDetector.h / RPeakDetector.cpp
+#   - HeartRateCalculator.h / HeartRateCalculator.cpp

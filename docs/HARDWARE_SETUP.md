@@ -1,24 +1,25 @@
 # CardioSense Hardware Setup Guide (ESP32-C3 + AD8232 + MPU6050)
 
-> **CRITICAL ELECTRICAL SAFETY NOTICE**
-> When attaching AD8232 electrodes to a human body, **NEVER power the ESP32-C3 from USB or a mains-connected wall charger.** Always disconnect USB and power the ESP32-C3 exclusively from an isolated **3.7V LiPo battery** (via onboard regulator or 3.3V battery circuit) to eliminate mains leakage shock hazards. Test with an ECG simulator or dry bench setup while plugged into USB.
+> **CRITICAL ELECTRICAL & CLINICAL SAFETY NOTICE**
+> Battery-powered operation alone does **not** establish medical-grade electrical isolation. Do **not** connect electrodes to a human body until appropriate medical isolation and safety testing have been verified. Perform all bench validation using an **ECG signal simulator** (and keep USB disconnected whenever battery-only measurements are taken).
 
 ---
 
 ## 1. Wiring Pinout (ESP32-C3 DevKit)
 
-All sensors operate at **3.3V logic** (`ADC1` is used for AD8232 because `ADC2` cannot be used simultaneously with Wi-Fi on ESP32-C3).
+All sensors operate at **3.3V logic** (`ADC1` is used for AD8232 and LiPo battery sensing because `ADC2` cannot be used reliably alongside Wi-Fi on ESP32-C3).
 
 | Module | Module Pin | ESP32-C3 Pin | Notes |
 |---|---|---|---|
 | **AD8232 ECG** | `3.3V` | `3V3` | Do NOT connect to `5V` |
 | **AD8232 ECG** | `GND` | `GND` | Common ground |
-| **AD8232 ECG** | `OUTPUT` | `GPIO 0` (`ADC1_CH0`) | 250 Hz analog ECG output |
+| **AD8232 ECG** | `OUTPUT` | `GPIO 0` (`ADC1_CH0`) | 250 Hz analog ECG output (physiological mV via `1100x` gain) |
 | **AD8232 ECG** | `LO+` | `GPIO 1` | Lead-off positive comparator |
 | **AD8232 ECG** | `LO-` | `GPIO 3` | Lead-off negative comparator |
+| **LiPo Voltage Divider** | `VBAT+` via `100k/100k` | `GPIO 4` (`ADC1_CH4`) | Optional calibrated LiPo % (`2.0x` divider ratio) |
 | **MPU6050 IMU** | `VCC` | `3V3` | 3.3V power |
 | **MPU6050 IMU** | `GND` | `GND` | Common ground |
-| **MPU6050 IMU** | `SDA` | `GPIO 6` | I2C Data (400 kHz) |
+| **MPU6050 IMU** | `SDA` | `GPIO 6` | I2C Data (400 kHz, `WHO_AM_I` checked) |
 | **MPU6050 IMU** | `SCL` | `GPIO 7` | I2C Clock (400 kHz) |
 
 ### AD8232 Electrode Placement (Lead I)

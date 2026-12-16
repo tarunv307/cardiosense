@@ -11,7 +11,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import os
 
+from backend.api.caretakers import caretaker_router
+from backend.api.ecosystem_v1 import ecosystem_v1_router
 from backend.api.hardware import hardware_router
+from backend.api.health_v1 import health_v1_router
 from backend.api.routes import router
 from backend.api.stream import stream_router
 from backend.core.config import get_settings
@@ -38,6 +41,9 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(stream_router)
 app.include_router(hardware_router)
+app.include_router(caretaker_router)
+app.include_router(health_v1_router)
+app.include_router(ecosystem_v1_router)
 
 
 @app.get("/api/health")
@@ -86,6 +92,18 @@ if os.path.exists(dist_dir):
                     return FileResponse(
                         target_file,
                         media_type="text/html",
+                        headers={"Cache-Control": "no-cache"},
+                    )
+                if requested == "sitemap.xml":
+                    return FileResponse(
+                        target_file,
+                        media_type="application/xml",
+                        headers={"Cache-Control": "no-cache"},
+                    )
+                if requested == "robots.txt":
+                    return FileResponse(
+                        target_file,
+                        media_type="text/plain",
                         headers={"Cache-Control": "no-cache"},
                     )
                 return FileResponse(target_file)

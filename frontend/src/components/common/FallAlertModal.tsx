@@ -6,9 +6,14 @@ import { api } from '../../services/api';
 interface FallAlertModalProps {
   fallEvent: FallEvent | null;
   onUpdated: (updated: FallEvent | null) => void;
+  onViewCaretakers?: () => void;
 }
 
-export const FallAlertModal: React.FC<FallAlertModalProps> = ({ fallEvent, onUpdated }) => {
+export const FallAlertModal: React.FC<FallAlertModalProps> = ({
+  fallEvent,
+  onUpdated,
+  onViewCaretakers,
+}) => {
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -184,13 +189,27 @@ export const FallAlertModal: React.FC<FallAlertModalProps> = ({ fallEvent, onUpd
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={handleDismiss}
-              className="w-full py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold transition-colors"
-            >
-              Acknowledge &amp; Dismiss
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              {onViewCaretakers && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdated(null);
+                    onViewCaretakers();
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-teal/30 bg-teal-light hover:bg-action hover:text-white text-action text-xs font-bold transition-colors cursor-pointer"
+                >
+                  View Caretaker SOS Status
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleDismiss}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-action hover:bg-action-hover text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Acknowledge &amp; Dismiss
+              </button>
+            </div>
           )}
         </div>
       </div>
