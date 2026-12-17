@@ -75,10 +75,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ theme, onChangeTheme
   };
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 text-left">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Account Settings &amp; Security Audit</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Account Settings &amp; Security Audit</h1>
+        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
           Manage your profile, role permissions, alert preferences, theme, and UID security audit logs.
         </p>
       </div>
@@ -101,9 +101,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ theme, onChangeTheme
         <div className="grid gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSave}
-            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm lg:col-span-7 dark:border-slate-800 dark:bg-slate-900 min-w-0"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <User className="h-5 w-5 text-[#1542A1]" />
                 <div>
@@ -200,7 +200,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ theme, onChangeTheme
           </form>
 
           {/* UID Security Audit Log */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm lg:col-span-5 dark:border-slate-800 dark:bg-slate-900 min-w-0">
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
               <History className="h-4 w-4 text-[#1542A1]" />
               Account Security &amp; Audit Log
@@ -214,7 +214,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ theme, onChangeTheme
                     key={entry.audit_id}
                     className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/60"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span className="font-bold text-[#1542A1] dark:text-blue-400">{entry.action}</span>
                       <span className="text-[10px] text-slate-400">
                         {new Date(entry.timestamp).toLocaleString()}

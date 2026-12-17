@@ -313,13 +313,13 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
       {activeView === 'inspector' && (
         <div className="space-y-6">
           {/* Quick Selector Bar */}
-          <div className="bg-surface rounded-2xl border border-border p-4 shadow-card flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-navy">Active Recording:</span>
+          <div className="bg-surface rounded-2xl border border-border p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
+              <span className="text-xs font-bold text-navy shrink-0">Active Recording:</span>
               <select
                 value={selectedRecordingId}
                 onChange={(e) => onSelectRecording(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-border text-xs bg-canvas text-navy font-semibold focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto max-w-full px-3 py-1.5 rounded-lg border border-border text-xs bg-canvas text-navy font-semibold focus:outline-none cursor-pointer"
               >
                 {recordings.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -420,15 +420,15 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
       {/* 4. PIPELINE VIEW: 12-Stage Modular Pipeline Status Panel */}
       {activeView === 'pipeline' && (
         <div className="space-y-6">
-          <div className="bg-surface rounded-2xl border border-border p-6 shadow-card space-y-3">
-            <div className="flex items-center justify-between pb-3 border-b border-border">
-              <div className="flex items-center gap-2.5">
-                <Workflow className="w-5 h-5 text-teal" />
-                <h2 className="text-base font-bold text-navy">
+          <div className="bg-surface rounded-2xl border border-border p-4 sm:p-6 shadow-card space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Workflow className="w-5 h-5 text-teal shrink-0" />
+                <h2 className="text-sm sm:text-base font-bold text-navy">
                   12-Stage ECG Signal Conditioning &amp; Screening Pipeline
                 </h2>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-status-success-bg text-status-success border border-status-success/20">
+              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-status-success-bg text-status-success border border-status-success/20 shrink-0">
                 Pipeline Verified
               </span>
             </div>

@@ -218,7 +218,7 @@ export const EvidenceCenterPage: React.FC = () => {
       </div>
 
       {/* 3. Sub-Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
         <button
           onClick={() => setActiveTab('performance')}
           className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${

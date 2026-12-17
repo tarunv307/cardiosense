@@ -3,7 +3,7 @@
  * NEVER caches /api/*, SSE streams, Firebase RTDB, Google Auth, or any user health data.
  */
 
-const CACHE_VERSION = 'cardiosense-static-v4';
+const CACHE_VERSION = 'cardiosense-static-v5';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

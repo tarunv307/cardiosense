@@ -345,8 +345,8 @@ export const ScreeningPage: React.FC<ScreeningPageProps> = ({
 
         {/* Right: AI Data Quality Engine & Screening Classification */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="bg-surface rounded-2xl border border-border shadow-card p-6 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="bg-surface rounded-2xl border border-border shadow-card p-4 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-navy flex items-center gap-2">
                 <Activity className="w-4 h-4 text-action" />
                 2. AI Data Quality Verification (Outcome 3)

@@ -24,19 +24,19 @@ export const SignalQualityCard: React.FC<SignalQualityCardProps> = ({ quality })
     : 'bg-status-critical';
 
   return (
-    <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-6 shadow-card space-y-4 text-left">
-      <div className="flex items-center justify-between pb-3 border-b border-border">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center">
+    <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-4 sm:p-6 shadow-card space-y-4 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center shrink-0">
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-bold text-navy">Signal Quality Intelligence (SQI)</h3>
             <p className="text-[11px] text-navy-secondary">Automated leadless artifact &amp; noise assessment</p>
           </div>
         </div>
 
-        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border flex items-center gap-1.5 ${badgeColor}`}>
+        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border flex items-center gap-1.5 shrink-0 ${badgeColor}`}>
           {isGood && <CheckCircle2 className="w-3.5 h-3.5" />}
           {isNeedsReview && <AlertTriangle className="w-3.5 h-3.5" />}
           {isInsufficient && <AlertOctagon className="w-3.5 h-3.5" />}
@@ -62,7 +62,7 @@ export const SignalQualityCard: React.FC<SignalQualityCardProps> = ({ quality })
       </div>
 
       {/* Quality Sub-Metrics Grid */}
-      <div className="grid grid-cols-2 gap-3 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div className="p-3 rounded-xl border border-border bg-canvas">
           <span className="text-[10px] text-navy-secondary block">Signal-to-Noise (SNR)</span>
           <span className="font-bold font-mono text-navy text-sm">{quality.snr_db.toFixed(1)} dB</span>

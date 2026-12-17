@@ -183,7 +183,7 @@ export const HealthTrendsPage: React.FC<HealthTrendsPageProps> = ({ onNavigate }
           </div>
 
           <div className="bg-surface rounded-2xl border border-border shadow-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+            <div className="px-4 sm:px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-navy">Measurement Quality &amp; BPM History</h2>
               <span className="text-[11px] font-mono text-navy-muted">
                 {trends.quality_history.length} sessions

@@ -284,11 +284,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
 
                 {/* Quick Ingestion & Evidence Action */}
-                <div className="text-[11px] text-navy-secondary bg-canvas p-2.5 rounded-lg border border-border flex items-center justify-between">
+                <div className="text-[11px] text-navy-secondary bg-canvas p-2.5 rounded-lg border border-border flex flex-wrap items-center justify-between gap-2">
                   <span>Pan-Tompkins QRS Detection Active</span>
                   <button
                     onClick={() => onNavigate('evidence')}
-                    className="text-action font-semibold hover:underline flex items-center gap-0.5"
+                    className="text-action font-semibold hover:underline flex items-center gap-0.5 shrink-0"
                   >
                     View Model Evidence <ChevronRight className="w-3 h-3" />
                   </button>
@@ -419,7 +419,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {[
             { step: '01', title: 'Data Ingestion', desc: 'BLE telemetry stream or CSV/TXT recording parsing with sampling rate validation.' },
             { step: '02', title: 'Quality Gating', desc: 'Welch PSD energy ratios, SNR computation, and flatline/missing sample checks.' },
@@ -462,12 +462,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-white border border-border border-t-4 border-t-status-success shadow-card space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-border border-t-4 border-t-status-success shadow-card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-status-success-bg text-status-success border border-status-success/20">
                   GOOD (SQI &ge; 75/100)
                 </span>
-                <ShieldCheck className="w-5 h-5 text-status-success" />
+                <ShieldCheck className="w-5 h-5 text-status-success shrink-0" />
               </div>
               <h3 className="text-base font-bold text-navy">Full Automated Screening</h3>
               <p className="text-xs text-navy-secondary leading-relaxed">
@@ -475,12 +475,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white border border-border border-t-4 border-t-status-warning shadow-card space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-border border-t-4 border-t-status-warning shadow-card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-status-warning-bg text-status-warning border border-status-warning/20">
                   NEEDS REVIEW (50–74/100)
                 </span>
-                <AlertTriangle className="w-5 h-5 text-status-warning" />
+                <AlertTriangle className="w-5 h-5 text-status-warning shrink-0" />
               </div>
               <h3 className="text-base font-bold text-navy">Conditional Screening with Warning</h3>
               <p className="text-xs text-navy-secondary leading-relaxed">
@@ -488,12 +488,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white border border-border border-t-4 border-t-status-critical shadow-card space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-border border-t-4 border-t-status-critical shadow-card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-status-critical-bg text-status-critical border border-status-critical/20">
                   INSUFFICIENT (SQI &lt; 50/100)
                 </span>
-                <XCircle className="w-5 h-5 text-status-critical" />
+                <XCircle className="w-5 h-5 text-status-critical shrink-0" />
               </div>
               <h3 className="text-base font-bold text-navy">Inference Withheld &bull; Sensor Alert</h3>
               <p className="text-xs text-navy-secondary leading-relaxed">
@@ -521,31 +521,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               CardioSense-Net pairs wavelet morphological features with physiological rhythm statistics to identify 5 target rhythm classes:
             </p>
             <div className="space-y-2 pt-2 text-xs">
-              <div className="p-2.5 rounded-lg bg-surface border border-border flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-surface border border-border flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-navy">Normal Sinus Rhythm (NSR)</span>
-                <span className="font-mono text-status-success font-bold">96.8% Specificity</span>
+                <span className="font-mono text-status-success font-bold shrink-0">96.8% Specificity</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface border border-border flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-surface border border-border flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-navy">Atrial Fibrillation (AFib)</span>
-                <span className="font-mono text-teal font-bold">94.2% Sensitivity</span>
+                <span className="font-mono text-teal font-bold shrink-0">94.2% Sensitivity</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface border border-border flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-surface border border-border flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-navy">Premature Ventricular Contractions (PVC)</span>
-                <span className="font-mono text-action font-bold">91.5% Sensitivity</span>
+                <span className="font-mono text-action font-bold shrink-0">91.5% Sensitivity</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface border border-border flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-surface border border-border flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-navy">Sinus Bradycardia (&lt; 60 BPM)</span>
-                <span className="font-mono text-navy font-bold">95.0% Sensitivity</span>
+                <span className="font-mono text-navy font-bold shrink-0">95.0% Sensitivity</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface border border-border flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-surface border border-border flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-navy">Sinus Tachycardia (&gt; 100 BPM)</span>
-                <span className="font-mono text-navy font-bold">96.1% Sensitivity</span>
+                <span className="font-mono text-navy font-bold shrink-0">96.1% Sensitivity</span>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-surface p-6 rounded-2xl border border-border shadow-card space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-border">
+          <div className="lg:col-span-6 bg-surface p-4 sm:p-6 rounded-2xl border border-border shadow-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
               <span className="font-bold text-xs text-navy uppercase tracking-wider">Uncertainty Quantification</span>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-teal-light text-action border border-teal/20 font-bold">
                 Shannon Entropy Metric

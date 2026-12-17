@@ -62,7 +62,7 @@ export const ClinicDashboardPage: React.FC<ClinicDashboardPageProps> = ({ onNavi
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 text-left">
-      <div className="bg-surface rounded-2xl border border-border shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface rounded-2xl border border-border shadow-card p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-light text-action border border-teal/20 text-[11px] font-bold">
             <Clock className="w-3.5 h-3.5" />

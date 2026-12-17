@@ -182,7 +182,7 @@ export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
   return (
     <div className="bg-surface rounded-2xl border border-border shadow-card overflow-hidden">
       {/* Real-time Oscilloscope Header */}
-      <div className="px-5 py-3 bg-[#F5F8FC] border-b border-border flex items-center justify-between text-xs">
+      <div className="px-3.5 sm:px-5 py-3 bg-[#F5F8FC] dark:bg-slate-900 border-b border-border flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2.5">
           <span className="flex items-center gap-1.5 font-bold text-navy">
             <span
@@ -238,7 +238,7 @@ export const LiveECGCanvas: React.FC<LiveECGCanvasProps> = ({
       </div>
 
       {/* Real-time Oscilloscope Footer */}
-      <div className="px-5 py-2 bg-[#F5F8FC] border-t border-border text-[11px] font-mono text-navy-secondary flex items-center justify-between">
+      <div className="px-3.5 sm:px-5 py-2 bg-[#F5F8FC] dark:bg-slate-900 border-t border-border text-[11px] font-mono text-navy-secondary flex flex-wrap items-center justify-between gap-1.5">
         <div>
           Window: 5.0s &bull; Fs: {samplingRate} Hz &bull; Buffer: {samples.length} samples &bull; Missing Pkts: {missingPackets}
         </div>

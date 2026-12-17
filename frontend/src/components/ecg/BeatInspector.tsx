@@ -16,19 +16,19 @@ export const BeatInspector: React.FC<BeatInspectorProps> = ({
   if (!beatData) return null;
 
   return (
-    <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-action p-6 shadow-card space-y-4 text-left">
-      <div className="flex items-center justify-between pb-3 border-b border-border">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center">
+    <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-action p-4 sm:p-6 shadow-card space-y-4 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center shrink-0">
             <Heart className="w-4 h-4 fill-action" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-bold text-navy">Beat Detection &amp; HRV Telemetry</h3>
             <p className="text-[11px] text-navy-secondary">Pan-Tompkins QRS peak detection &amp; interval analysis</p>
           </div>
         </div>
 
-        <span className="text-xs font-mono bg-canvas text-navy-secondary px-2.5 py-1 rounded-lg border border-border">
+        <span className="text-xs font-mono bg-canvas text-navy-secondary px-2.5 py-1 rounded-lg border border-border shrink-0">
           {beatData.total_beats} Total Beats Detected
         </span>
       </div>

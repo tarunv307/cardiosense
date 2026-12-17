@@ -26,15 +26,15 @@ export const RhythmScreeningCard: React.FC<RhythmScreeningCardProps> = ({ predic
     : 'bg-status-warning-bg text-status-warning border-status-warning/30';
 
   return (
-    <div className={`bg-surface rounded-2xl border border-border border-t-4 ${isNormal ? 'border-t-status-success' : 'border-t-status-warning'} p-6 shadow-card space-y-4 text-left`}>
-      <div className="flex items-center justify-between pb-3 border-b border-border">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center">
+    <div className={`bg-surface rounded-2xl border border-border border-t-4 ${isNormal ? 'border-t-status-success' : 'border-t-status-warning'} p-4 sm:p-6 shadow-card space-y-4 text-left`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center shrink-0">
             <Activity className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-navy">AI Rhythm Screening Result</h3>
-            <p className="text-[11px] text-navy-secondary font-mono">{prediction.model_version}</p>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-navy truncate">AI Rhythm Screening Result</h3>
+            <p className="text-[11px] text-navy-secondary font-mono truncate">{prediction.model_version}</p>
           </div>
         </div>
 
@@ -52,16 +52,16 @@ export const RhythmScreeningCard: React.FC<RhythmScreeningCardProps> = ({ predic
       </div>
 
       {/* Primary Category Banner */}
-      <div className={`p-4 rounded-xl border flex items-center justify-between ${headerBg}`}>
-        <div>
+      <div className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${headerBg}`}>
+        <div className="min-w-0">
           <span className="text-[10px] uppercase tracking-wider font-bold opacity-80 block">
             Screening Classification
           </span>
-          <h2 className="text-base font-bold text-navy mt-0.5">{prediction.display_name}</h2>
+          <h2 className="text-base font-bold text-navy mt-0.5 break-words">{prediction.display_name}</h2>
         </div>
 
         {!isInsufficient && (
-          <div className="text-right">
+          <div className="sm:text-right shrink-0">
             <span className="text-[10px] opacity-80 block">Confidence</span>
             <span className="text-lg font-extrabold font-mono text-navy">
               {(prediction.confidence * 100).toFixed(0)}%
@@ -71,7 +71,7 @@ export const RhythmScreeningCard: React.FC<RhythmScreeningCardProps> = ({ predic
       </div>
 
       {/* Uncertainty & Entropy Telemetry */}
-      <div className="grid grid-cols-2 gap-3 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div className="p-3 rounded-xl border border-border bg-canvas">
           <span className="text-[10px] text-navy-secondary block mb-0.5">Top-Class Probability</span>
           <span className="font-bold font-mono text-navy text-sm">

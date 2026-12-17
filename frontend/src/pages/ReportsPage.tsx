@@ -462,7 +462,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 text-left">
       {healthReports.length > 0 && (
         <div className="no-print bg-surface rounded-2xl border border-border p-5 shadow-card space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-navy">Screening Session PDF Reports</h2>
             <span className="text-[11px] font-mono text-navy-muted">{healthReports.length} report(s)</span>
           </div>
@@ -489,11 +489,11 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
         </div>
       )}
       {/* Action Bar (Hidden in Print) */}
-      <div className="no-print bg-surface rounded-2xl border border-border p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
+      <div className="no-print bg-surface rounded-2xl border border-border p-4 sm:p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1 min-w-0">
           <h1 className="text-lg font-bold text-navy">Structured Medical Screening Report</h1>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-navy-secondary">Active Session:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-navy-secondary shrink-0">Active Session:</span>
             {recordings.length > 0 && onSelectRecording ? (
               <select
                 value={selectedRecordingId}
@@ -695,11 +695,11 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
             <strong>Medical Notice:</strong> CardioSense AI is a screening Proof of Concept (TG0914994) designed to support early awareness of heart rhythm patterns. It does not replace medical advice or confirm clinical diagnoses. A physician review is required for medical diagnosis and treatment planning.
           </div>
 
-          <div className="grid grid-cols-2 gap-8 pt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 pt-4">
             <div className="border-t border-slate-300 pt-2 text-xs text-navy-secondary">
               Physician Signature
             </div>
-            <div className="border-t border-slate-300 pt-2 text-xs text-navy-secondary text-right">
+            <div className="border-t border-slate-300 pt-2 text-xs text-navy-secondary sm:text-right">
               Date & Clinical Stamp
             </div>
           </div>

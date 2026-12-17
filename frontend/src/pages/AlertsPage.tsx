@@ -366,8 +366,8 @@ export const AlertsPage: React.FC<AlertsPageProps> = ({ onNavigate, onSelectReco
       </div>
 
       {/* 3b. MPU6050 Fall Detection Log */}
-      <div className="bg-surface rounded-2xl border border-border shadow-card p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-surface rounded-2xl border border-border shadow-card p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-navy flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-status-warning" />

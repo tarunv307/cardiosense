@@ -548,8 +548,8 @@ export const CaretakersPage: React.FC<CaretakersPageProps> = ({ deviceId }) => {
 
       {/* Caretaker List */}
       <section className="bg-surface rounded-2xl border border-border shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-2">
-          <div>
+        <div className="px-4 sm:px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
             <h2 className="text-sm font-bold text-navy">Configured Caretakers</h2>
             <p className="text-[11px] text-navy-secondary">
               Primary caretaker is prioritized first during emergency fall escalation.
@@ -695,8 +695,8 @@ export const CaretakersPage: React.FC<CaretakersPageProps> = ({ deviceId }) => {
 
       {/* SOS Notification & Delivery Status Log */}
       <section className="bg-surface rounded-2xl border border-border shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-2">
-          <div>
+        <div className="px-4 sm:px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
             <h2 className="text-sm font-bold text-navy">SOS Alert &amp; Notification Delivery Log</h2>
             <p className="text-[11px] text-navy-secondary">
               Real-time delivery status per verified caretaker across fall-confirmed and manual SOS triggers.
@@ -826,8 +826,8 @@ export const CaretakersPage: React.FC<CaretakersPageProps> = ({ deviceId }) => {
                 />
               </div>
 
-              <div className="grid grid-cols-5 gap-2">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <div className="sm:col-span-2">
                   <label className="block font-semibold text-navy mb-1">Country Code</label>
                   <select
                     value={COUNTRY_CODES.some((c) => c.code === formCountryCode) ? formCountryCode : 'CUSTOM'}
@@ -844,7 +844,7 @@ export const CaretakersPage: React.FC<CaretakersPageProps> = ({ deviceId }) => {
                     <option value="CUSTOM">Custom (+...)</option>
                   </select>
                 </div>
-                <div className="col-span-3">
+                <div className="sm:col-span-3">
                   <label className="block font-semibold text-navy mb-1">Phone Number</label>
                   <input
                     type="tel"
