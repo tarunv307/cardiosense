@@ -31,14 +31,15 @@ All sensors operate at **3.3V logic** (`ADC1` is used for AD8232 and LiPo batter
 
 ## 2. Flashing the ESP32-C3 Firmware
 
-1. Open [esp32_c3_cardiosense.ino](../firmware/esp32_c3_cardiosense/esp32_c3_cardiosense.ino) in **Arduino IDE 2.x**.
-2. Install the **esp32** board package by Espressif Systems via Boards Manager.
-3. Select **Board:** `ESP32C3 Dev Module` (enable `USB CDC On Boot` if using native USB serial).
-4. Update your configuration at the top of `esp32_c3_cardiosense.ino`:
+1. Open [CardioSense_Firmware.ino](../firmware/CardioSense_Firmware/CardioSense_Firmware.ino) in **Arduino IDE 2.x**.
+2. Install the **esp32** board package (`3.3.x`) by Espressif Systems via Boards Manager.
+3. Select **Board:** `ESP32C3 Dev Module` (enable **Tools → USB CDC On Boot → Enabled** if using native USB serial).
+4. **Important — Partition Scheme:** Select **Tools → Partition Scheme → Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)** (or **Huge APP (3MB No OTA/1MB SPIFFS)**). With both Wi-Fi TLS (`NetworkClientSecure`) and Bluedroid BLE (`BLE`) enabled, the compiled binary is ~1.41 MB, which exceeds the 1.31 MB `Default` app slot (`text section exceeds available space in board`).
+5. Update your configuration at the top of `CardioSense_Firmware.ino`:
    - `DEVICE_ID` (default `esp32c3-patch-01`)
-   - `WIFI_SSID` and `WIFI_PASSWORD`
+   - `WIFI_SSID` and `WIFI_PASSWORD` (or leave default and provision Wi-Fi later via Web Bluetooth BLE)
    - `BACKEND_TELEMETRY_URL` (`https://cardiosense-fx0k.onrender.com/api/hardware/telemetry` or your local LAN IP `http://192.168.x.x:8000/api/hardware/telemetry`)
-5. Click **Upload**.
+6. Click **Upload**.
 
 ---
 
