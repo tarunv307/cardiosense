@@ -153,7 +153,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   }, []);
 
   return (
-    <div className="min-h-full bg-canvas text-navy">
+    <div className="min-h-full w-full max-w-full overflow-x-hidden bg-canvas text-navy">
       {/* =========================================================
           HERO SECTION (Exact Required Headline & Subtitle)
          ========================================================= */}
@@ -161,28 +161,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-8 sm:gap-12 items-center">
             {/* Left Column: Value Proposition */}
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-light border border-teal/20 text-action text-xs font-semibold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-teal animate-pulse" />
-                Leadless ECG Screening &bull; Techgium TG0914994
+            <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6 text-left">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-teal-light border border-teal/20 text-action text-[10px] sm:text-xs font-semibold uppercase tracking-wider max-w-full">
+                <span className="w-2 h-2 rounded-full bg-teal animate-pulse shrink-0" />
+                <span>Leadless ECG Screening &bull; Techgium TG0914994</span>
               </div>
 
               {/* Exact Hero Title */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy leading-[1.12]">
                 Understand Every <br />
                 <span className="text-teal">Heartbeat.</span>
               </h1>
 
               {/* Exact Hero Subtitle */}
-              <p className="text-base sm:text-lg text-navy-secondary leading-relaxed max-w-xl font-normal">
+              <p className="text-sm sm:text-lg text-navy-secondary leading-relaxed max-w-xl font-normal">
                 Intelligent cardiac rhythm screening through signal-quality-aware AI analysis.
               </p>
 
               {/* Exact Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
                 <button
                   onClick={() => onNavigate('monitoring')}
-                  className="px-6 py-3.5 rounded-xl bg-action hover:bg-action-hover text-white font-semibold text-sm transition-all shadow-card flex items-center gap-2 group"
+                  className="w-full sm:w-auto justify-center px-5 py-3 sm:px-6 sm:py-3.5 rounded-xl bg-action hover:bg-action-hover text-white font-semibold text-sm transition-all shadow-card flex items-center gap-2 group"
                 >
                   Explore CardioSense
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -190,7 +190,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 <button
                   onClick={() => onNavigate('monitoring')}
-                  className="px-6 py-3.5 rounded-xl bg-surface text-navy font-semibold text-sm border border-border hover:bg-slate-50 transition-all flex items-center gap-2 shadow-subtle"
+                  className="w-full sm:w-auto justify-center px-5 py-3 sm:px-6 sm:py-3.5 rounded-xl bg-surface text-navy font-semibold text-sm border border-border hover:bg-slate-50 transition-all flex items-center gap-2 shadow-subtle"
                 >
                   <Radio className="w-4 h-4 text-teal" />
                   Open Monitoring Dashboard
@@ -215,8 +215,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Right Column: Interactive Hardware Telemetry & Waveform Canvas */}
-            <div className="lg:col-span-5">
-              <div className="bg-surface p-5 rounded-2xl border border-border border-t-4 border-t-teal shadow-card space-y-4 text-left">
+            <div className="lg:col-span-5 min-w-0">
+              <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-border border-t-4 border-t-teal shadow-card space-y-4 text-left min-w-0">
                 {/* Wearable Patch Device Status Card */}
                 <div
                   onClick={() => (onOpenDeviceModal ? onOpenDeviceModal() : onNavigate('monitoring'))}
@@ -273,12 +273,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <span className="shrink-0 whitespace-nowrap">25 mm/s &bull; 10 mm/mV</span>
                   </div>
 
-                  <div className="h-36 w-full relative pt-1">
+                  <div className="h-36 w-full max-w-full overflow-hidden relative pt-1">
                     <canvas
                       ref={heroCanvasRef}
                       width={520}
                       height={140}
-                      className="w-full h-full block"
+                      className="w-full max-w-full h-full block"
                     />
                   </div>
                 </div>
@@ -508,8 +508,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           SECTION 5: AI RHYTHM SCREENING ENGINE
          ========================================================= */}
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-border text-left">
-        <div className="grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-4">
+        <div className="grid lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+          <div className="lg:col-span-6 min-w-0 space-y-4">
             <span className="text-xs font-semibold text-action uppercase tracking-wider block">
               5. AI Rhythm Screening Engine
             </span>
@@ -544,7 +544,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-surface p-4 sm:p-6 rounded-2xl border border-border shadow-card space-y-4">
+          <div className="lg:col-span-6 min-w-0 bg-surface p-4 sm:p-6 rounded-2xl border border-border shadow-card space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
               <span className="font-bold text-xs text-navy uppercase tracking-wider">Uncertainty Quantification</span>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-teal-light text-action border border-teal/20 font-bold">

@@ -408,7 +408,7 @@ export function App() {
           onOpenPublicSite={() => navigatePublicPath('/')}
         />
 
-        <main className="flex-1 min-w-0 pb-20 lg:pb-8">
+        <main className="flex-1 w-full min-w-0 overflow-x-hidden pb-20 lg:pb-8">
         {currentTab === 'overview' && (
           <LandingPage
             onNavigate={setCurrentTab}

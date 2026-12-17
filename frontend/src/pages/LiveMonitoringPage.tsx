@@ -307,10 +307,10 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
       : 'Hardware Disconnected';
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6 overflow-x-hidden">
       {/* 1. Header */}
-      <div className="bg-surface rounded-2xl border border-border p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+      <div className="bg-surface rounded-2xl border border-border p-4 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5 mb-1">
             <span
               className={`w-3 h-3 rounded-full ${
@@ -439,7 +439,7 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
             </div>
           </div>
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-lg sm:text-2xl xl:text-3xl font-extrabold font-mono text-navy break-words">
+            <span className="text-base sm:text-2xl xl:text-3xl font-extrabold font-mono text-navy break-words leading-tight">
               {isDisconnected || isPoorSignal || liveBpm === null ? 'Unavailable' : liveBpm}
             </span>
             {!isDisconnected && !isPoorSignal && liveBpm !== null && (
@@ -460,15 +460,15 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
         </div>
 
         {/* Metric 2: Signal Quality Index */}
-        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-5 shadow-card">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-navy-secondary">Signal Quality (SQI)</span>
-            <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center">
+        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-3.5 sm:p-5 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-navy-secondary truncate">Signal Quality (SQI)</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-light text-action flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold font-mono text-navy">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-base sm:text-2xl xl:text-3xl font-extrabold font-mono text-navy break-words leading-tight">
               {isDisconnected || liveSqi === null ? 'Unavailable' : liveSqi}
             </span>
             {!isDisconnected && liveSqi !== null && (
@@ -476,7 +476,7 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
             )}
           </div>
           <span
-            className={`text-[11px] font-semibold mt-1.5 block ${
+            className={`text-[11px] font-semibold mt-1.5 block truncate ${
               isDisconnected || isPoorSignal ? 'text-status-warning' : 'text-status-success'
             }`}
           >
@@ -489,15 +489,15 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
         </div>
 
         {/* Metric 3: MPU6050 Motion & Fall Sensor */}
-        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-warning p-5 shadow-card">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-navy-secondary">MPU6050 Motion</span>
-            <div className="w-8 h-8 rounded-lg bg-status-warning-bg text-status-warning flex items-center justify-center">
+        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-warning p-3.5 sm:p-5 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-navy-secondary truncate">MPU6050 Motion</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-status-warning-bg text-status-warning flex items-center justify-center shrink-0">
               <Move className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold font-mono text-navy">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-base sm:text-2xl xl:text-3xl font-extrabold font-mono text-navy break-words leading-tight">
               {isDisconnected || accelMagG === null ? 'Unavailable' : accelMagG.toFixed(2)}
             </span>
             {!isDisconnected && accelMagG !== null && (
@@ -512,17 +512,17 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
         </div>
 
         {/* Metric 4: Stream Duration & Packet Integrity */}
-        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-5 shadow-card">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-navy-secondary">Stream Integrity</span>
-            <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center">
+        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-3.5 sm:p-5 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-navy-secondary truncate">Stream Integrity</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-light text-action flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-navy">
+          <div className="text-base sm:text-2xl xl:text-3xl font-extrabold font-mono text-navy break-words leading-tight">
             {isDisconnected ? 'Unavailable' : formatTime(elapsedSec)}
           </div>
-          <span className="text-[11px] text-navy-secondary mt-1.5 block font-mono">
+          <span className="text-[11px] text-navy-secondary mt-1.5 block font-mono truncate">
             {isDisconnected
               ? '0 pkts/s'
               : `Rx: ${packetsReceived} • Lost: ${missingPackets}`}
@@ -530,11 +530,11 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
         </div>
 
         {/* Metric 5: Hardware Connection Status */}
-        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-success p-5 shadow-card col-span-2 lg:col-span-1">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-navy-secondary">Hardware Link</span>
+        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-success p-3.5 sm:p-5 shadow-card col-span-2 lg:col-span-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-navy-secondary truncate">Hardware Link</span>
             <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 ${
                 isDisconnected
                   ? 'bg-slate-100 text-navy-secondary'
                   : isLeadOff
@@ -610,7 +610,7 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
       </div>
 
       {/* 4. Real-Time Screening & Explainability Panel */}
-      <div className="bg-surface rounded-2xl border border-border p-6 shadow-card space-y-6">
+      <div className="bg-surface rounded-2xl border border-border p-4 sm:p-6 shadow-card space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-4">
           <div className="flex items-center gap-3">
             <div
@@ -728,38 +728,38 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
           <span className="text-[10px] font-bold uppercase tracking-wider text-navy-secondary block mb-2">
             Measured Signal Characteristics (Current Live Window):
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-canvas border border-border">
-              <span className="text-[10px] text-navy-secondary block">Mean R-R Interval</span>
-              <span className="text-base font-bold font-mono text-navy">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 text-xs">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-canvas border border-border min-w-0">
+              <span className="text-[10px] text-navy-secondary block truncate">Mean R-R Interval</span>
+              <span className="text-sm sm:text-base font-bold font-mono text-navy break-words block">
                 {isDisconnected || signalCharacteristics.mean_rr_ms == null
                   ? 'Unavailable'
                   : `${signalCharacteristics.mean_rr_ms} ms`}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-canvas border border-border">
-              <span className="text-[10px] text-navy-secondary block">HRV (RMSSD)</span>
-              <span className="text-base font-bold font-mono text-navy">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-canvas border border-border min-w-0">
+              <span className="text-[10px] text-navy-secondary block truncate">HRV (RMSSD)</span>
+              <span className="text-sm sm:text-base font-bold font-mono text-navy break-words block">
                 {isDisconnected || signalCharacteristics.rmssd_ms == null
                   ? 'Unavailable'
                   : `${signalCharacteristics.rmssd_ms} ms`}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-canvas border border-border">
-              <span className="text-[10px] text-navy-secondary block">QRS Duration</span>
-              <span className="text-base font-bold font-mono text-navy">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-canvas border border-border min-w-0">
+              <span className="text-[10px] text-navy-secondary block truncate">QRS Duration</span>
+              <span className="text-sm sm:text-base font-bold font-mono text-navy break-words block">
                 {isDisconnected || signalCharacteristics.qrs_duration_ms == null
                   ? 'Unavailable'
                   : `${signalCharacteristics.qrs_duration_ms} ms`}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-canvas border border-border">
-              <span className="text-[10px] text-navy-secondary block">P-Wave Activity</span>
+            <div className="p-3 sm:p-3.5 rounded-xl bg-canvas border border-border min-w-0">
+              <span className="text-[10px] text-navy-secondary block truncate">P-Wave Activity</span>
               <span
-                className={`text-xs font-bold block mt-1 ${
+                className={`text-xs font-bold block mt-1 break-words ${
                   isDisconnected || signalCharacteristics.p_wave_present === null
                     ? 'text-navy-secondary'
                     : signalCharacteristics.p_wave_present
@@ -775,9 +775,9 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-canvas border border-border">
-              <span className="text-[10px] text-navy-secondary block">Measured Rate</span>
-              <span className="text-base font-bold font-mono text-navy">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-canvas border border-border col-span-2 sm:col-span-1 min-w-0">
+              <span className="text-[10px] text-navy-secondary block truncate">Measured Rate</span>
+              <span className="text-sm sm:text-base font-bold font-mono text-navy break-words block">
                 {isDisconnected || isPoorSignal || liveBpm === null ? 'Unavailable' : `${liveBpm} BPM`}
               </span>
             </div>
@@ -786,8 +786,8 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
       </div>
 
       {/* 5. Flagged Rhythm Events Timeline */}
-      <div className="bg-surface rounded-2xl border border-border p-6 shadow-card space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-surface rounded-2xl border border-border p-4 sm:p-6 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-teal-light text-action flex items-center justify-center">
               <Zap className="w-4 h-4" />
