@@ -491,8 +491,8 @@ GET  /api/v1/users/audit-logs      # UID-scoped security audit history`}
             Browser &amp; PWA Compatibility
           </div>
           <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">Support &amp; Compatibility Guide</h1>
-          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <table className="w-full text-left text-sm">
+          <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <table className="w-full min-w-[540px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500 dark:bg-slate-800/60 dark:text-slate-300">
                 <tr>
                   <th className="px-5 py-3">Platform / Browser</th>

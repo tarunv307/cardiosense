@@ -187,7 +187,7 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1">
               <div>
                 <span className="text-navy-secondary flex items-center gap-1">
                   <Battery className="w-3 h-3 text-action" /> Battery
@@ -220,7 +220,7 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[11px] pt-1 border-t border-border/70">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1 border-t border-border/70">
               <div>
                 <span className="text-navy-secondary block">Packets Rx</span>
                 <span className="font-mono font-semibold text-navy">

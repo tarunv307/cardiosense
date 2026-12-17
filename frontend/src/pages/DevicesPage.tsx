@@ -224,17 +224,17 @@ export const DevicesPage: React.FC<DevicesPageProps> = ({
                     <DataSourceBadge source={liveSource} />
                   </div>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
-                    <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900">
-                      <Bluetooth className="mb-0.5 h-3 w-3 text-blue-600" />
+                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900 min-w-0 truncate">
+                      <Bluetooth className="mb-0.5 h-3 w-3 text-blue-600 inline mr-1" />
                       BLE: <strong>{dev.ble_status}</strong>
                     </div>
-                    <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900">
-                      <Wifi className="mb-0.5 h-3 w-3 text-sky-600" />
+                    <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900 min-w-0 truncate">
+                      <Wifi className="mb-0.5 h-3 w-3 text-sky-600 inline mr-1" />
                       Wi-Fi: <strong>{dev.wifi_status}</strong>
                     </div>
-                    <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900">
-                      <Cloud className="mb-0.5 h-3 w-3 text-emerald-600" />
+                    <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900 min-w-0 truncate">
+                      <Cloud className="mb-0.5 h-3 w-3 text-emerald-600 inline mr-1" />
                       Cloud: <strong>{dev.cloud_status}</strong>
                     </div>
                   </div>

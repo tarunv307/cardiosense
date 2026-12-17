@@ -144,7 +144,7 @@ export const FallAlertModal: React.FC<FallAlertModalProps> = ({
           )}
 
           {/* Sensor Evidence from MPU6050 */}
-          <div className="grid grid-cols-3 gap-2.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-canvas border border-border">
               <span className="text-[10px] text-navy-secondary block">Peak Impact</span>
               <span className="font-bold font-mono text-navy">{fallEvent.impact_g.toFixed(2)} g</span>

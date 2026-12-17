@@ -417,12 +417,12 @@ export const ScreeningPage: React.FC<ScreeningPageProps> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-canvas border border-border">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="p-3 rounded-xl bg-canvas border border-border min-w-0">
                   <span className="text-[10px] text-navy-muted flex items-center gap-1">
-                    <HeartPulse className="w-3 h-3 text-action" /> BPM
+                    <HeartPulse className="w-3 h-3 text-action shrink-0" /> BPM
                   </span>
-                  <span className="text-lg font-extrabold font-mono text-navy">
+                  <span className="text-base sm:text-lg font-extrabold font-mono text-navy block truncate">
                     {lastResult.analysis.bpm ?? 'Unavailable'}
                   </span>
                 </div>

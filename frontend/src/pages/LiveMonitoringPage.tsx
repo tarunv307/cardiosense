@@ -410,8 +410,8 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
 
       {/* Demo mode warning banner (only if explicitly enabled) */}
       {isSimulation && (
-        <div className="p-3.5 rounded-xl bg-status-warning-bg border border-status-warning/30 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 text-xs text-status-warning">
+        <div className="p-3.5 rounded-xl bg-status-warning-bg border border-status-warning/30 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs text-status-warning min-w-0">
             <Info className="w-4 h-4 shrink-0 font-bold" />
             <span>
               <strong>Engineering Demo Mode Active:</strong> Streaming calibrated benchmark recording (
@@ -429,17 +429,17 @@ export const LiveMonitoringPage: React.FC<LiveMonitoringPageProps> = ({
       )}
 
       {/* 2. Key Vital & Hardware Metrics Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 text-left">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 text-left">
         {/* Metric 1: Real-Time Heart Rate */}
-        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-critical p-5 shadow-card">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-navy-secondary">Heart Rate</span>
-            <div className="w-8 h-8 rounded-lg bg-status-critical-bg text-status-critical flex items-center justify-center">
+        <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-critical p-3.5 sm:p-5 shadow-card min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-navy-secondary truncate">Heart Rate</span>
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-status-critical-bg text-status-critical flex items-center justify-center shrink-0">
               <Heart className="w-4 h-4 fill-status-critical" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold font-mono text-navy">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-lg sm:text-2xl xl:text-3xl font-extrabold font-mono text-navy break-words">
               {isDisconnected || isPoorSignal || liveBpm === null ? 'Unavailable' : liveBpm}
             </span>
             {!isDisconnected && !isPoorSignal && liveBpm !== null && (

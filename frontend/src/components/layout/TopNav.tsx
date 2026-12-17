@@ -151,10 +151,10 @@ export const TopNav: React.FC<TopNavProps> = ({
         {/* Decorative Top Accent Bar */}
         <div className="h-[3px] w-full bg-gradient-to-r from-teal via-action to-[#3B82F6]" />
 
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4">
           
           {/* Left: Mobile Sidebar Toggle, Brand Identity & Primary Nav Links */}
-          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 lg:gap-5 min-w-0">
             {onOpenMobileSidebar && (
               <button
                 type="button"
@@ -536,7 +536,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <button
               type="button"
               onClick={onOpenDeviceModal}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer ${
+              className={`px-2 sm:px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1.5 shadow-xs shrink-0 max-w-[132px] sm:max-w-none cursor-pointer ${
                 isLeadOff
                   ? 'bg-status-warning-bg border-status-warning/30 text-status-warning'
                   : isConnected
@@ -572,12 +572,12 @@ export const TopNav: React.FC<TopNavProps> = ({
               ) : isConnecting ? (
                 <>
                   <Activity className="w-3.5 h-3.5 animate-spin text-status-warning shrink-0" />
-                  <span className="text-status-warning font-semibold text-[11px]">Reconnecting...</span>
+                  <span className="text-status-warning font-semibold text-[11px] truncate">Reconnecting</span>
                 </>
               ) : (
                 <>
                   <WifiOff className="w-3.5 h-3.5 text-navy-secondary shrink-0" />
-                  <span className="text-navy-secondary text-[11px]">Unavailable</span>
+                  <span className="text-navy-secondary text-[11px] truncate">Unavailable</span>
                 </>
               )}
             </button>
@@ -607,12 +607,12 @@ export const TopNav: React.FC<TopNavProps> = ({
               </button>
             )}
 
-            {/* Light / Dark Theme Toggle */}
+            {/* Light / Dark Theme Toggle (on desktop bar; mobile users also have it inside Sidebar drawer) */}
             {onToggleTheme && (
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface text-navy-secondary hover:text-navy hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                className="hidden sm:flex w-9 h-9 rounded-lg border border-border bg-surface text-navy-secondary hover:text-navy hover:bg-slate-50 items-center justify-center transition-colors shrink-0 cursor-pointer"
                 title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
                 aria-label="Toggle light or dark theme"
               >
@@ -642,7 +642,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
               {/* Notification Dropdown Panel */}
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 bg-surface rounded-2xl border border-border shadow-elevated p-3 z-[100] animate-in fade-in slide-in-from-top-2 text-left">
+                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] bg-surface rounded-2xl border border-border shadow-elevated p-3 z-[100] animate-in fade-in slide-in-from-top-2 text-left">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
                     <span className="font-bold text-xs text-navy">Telemetry &amp; Sync Status</span>
                     <span className="text-[10px] text-teal font-semibold">{dataSource}</span>
@@ -724,99 +724,71 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar (All 8 Workspaces Supported) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/98 backdrop-blur-md border-t border-border px-2 py-1.5 flex items-center justify-between overflow-x-auto no-scrollbar gap-1 shadow-elevated no-print">
+      {/* Mobile Bottom Navigation Bar (5 clean equal-width targets — zero clipped labels) */}
+      <nav
+        aria-label="Mobile Quick Navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/98 backdrop-blur-md border-t border-border px-1.5 py-1.5 grid grid-cols-5 gap-1 shadow-elevated no-print"
+      >
         <button
+          type="button"
           onClick={() => onSelectTab('overview')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'overview' ? 'text-teal font-bold' : 'text-navy-secondary'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors min-w-0 ${
+            activeNormalized === 'overview' ? 'text-teal font-bold bg-teal-light/50' : 'text-navy-secondary'
           }`}
         >
-          <Activity className="w-4 h-4" />
-          <span>Overview</span>
+          <Activity className="w-4 h-4 shrink-0" />
+          <span className="truncate max-w-full">Home</span>
         </button>
 
         <button
+          type="button"
           onClick={() => onSelectTab('monitoring')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 relative ${
-            activeNormalized === 'monitoring' ? 'text-teal font-bold' : 'text-navy-secondary'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors min-w-0 relative ${
+            activeNormalized === 'monitoring' ? 'text-teal font-bold bg-teal-light/50' : 'text-navy-secondary'
           }`}
         >
-          <Radio className="w-4 h-4" />
-          <span>Monitor</span>
+          <Radio className="w-4 h-4 shrink-0" />
+          <span className="truncate max-w-full">Monitor</span>
           {isConnected && (
-            <span className="w-1.5 h-1.5 rounded-full bg-teal absolute top-1 right-2" />
+            <span className="w-1.5 h-1.5 rounded-full bg-teal absolute top-1 right-3" />
           )}
         </button>
 
         <button
-          onClick={() => onSelectTab('analysis')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'analysis' ? 'text-teal font-bold' : 'text-navy-secondary'
+          type="button"
+          onClick={() => onSelectTab('devices')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors min-w-0 ${
+            activeNormalized === 'devices' ? 'text-teal font-bold bg-teal-light/50' : 'text-navy-secondary'
           }`}
         >
-          <Layers className="w-4 h-4" />
-          <span>Analysis</span>
+          <Cpu className="w-4 h-4 shrink-0" />
+          <span className="truncate max-w-full">Devices</span>
         </button>
 
         <button
+          type="button"
           onClick={() => onSelectTab('caretakers')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'caretakers' ? 'text-teal font-bold' : 'text-navy-secondary'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors min-w-0 ${
+            activeNormalized === 'caretakers' ? 'text-teal font-bold bg-teal-light/50' : 'text-navy-secondary'
           }`}
         >
-          <Users className="w-4 h-4" />
-          <span>Caretakers</span>
+          <Users className="w-4 h-4 shrink-0" />
+          <span className="truncate max-w-full">Caretakers</span>
         </button>
 
         <button
-          onClick={() => onSelectTab('analytics')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'analytics' ? 'text-teal font-bold' : 'text-navy-secondary'
+          type="button"
+          onClick={() => (onOpenMobileSidebar ? onOpenMobileSidebar() : onSelectTab('settings'))}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors min-w-0 ${
+            ['analysis', 'screening', 'trends', 'clinic', 'analytics', 'recordings', 'alerts', 'evidence', 'reports', 'settings'].includes(
+              activeNormalized
+            )
+              ? 'text-teal font-bold bg-teal-light/50'
+              : 'text-navy-secondary'
           }`}
         >
-          <BarChart3 className="w-4 h-4" />
-          <span>Analytics</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('recordings')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'recordings' ? 'text-teal font-bold' : 'text-navy-secondary'
-          }`}
-        >
-          <FolderClock className="w-4 h-4" />
-          <span>Library</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('alerts')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'alerts' ? 'text-teal font-bold' : 'text-navy-secondary'
-          }`}
-        >
-          <ShieldAlert className="w-4 h-4" />
-          <span>Alerts</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('evidence')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'evidence' ? 'text-teal font-bold' : 'text-navy-secondary'
-          }`}
-        >
-          <Cpu className="w-4 h-4" />
-          <span>Evidence</span>
-        </button>
-
-        <button
-          onClick={() => onSelectTab('reports')}
-          className={`flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-colors shrink-0 ${
-            activeNormalized === 'reports' ? 'text-teal font-bold' : 'text-navy-secondary'
-          }`}
-        >
-          <FileBarChart2 className="w-4 h-4" />
-          <span>Reports</span>
+          <Menu className="w-4 h-4 shrink-0" />
+          <span className="truncate max-w-full">Menu</span>
         </button>
       </nav>
     </>

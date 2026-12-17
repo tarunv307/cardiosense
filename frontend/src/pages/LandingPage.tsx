@@ -157,11 +157,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* =========================================================
           HERO SECTION (Exact Required Headline & Subtitle)
          ========================================================= */}
-      <section className="pt-12 pb-16 border-b border-border bg-gradient-to-b from-[#F2F7F8] via-surface to-canvas">
+      <section className="pt-8 sm:pt-12 pb-12 sm:pb-16 border-b border-border bg-gradient-to-b from-[#F2F7F8] via-surface to-canvas dark:from-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
+          <div className="grid lg:grid-cols-12 gap-8 sm:gap-12 items-center">
             {/* Left Column: Value Proposition */}
-            <div className="lg:col-span-7 space-y-6 text-left">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-light border border-teal/20 text-action text-xs font-semibold uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-teal animate-pulse" />
                 Leadless ECG Screening &bull; Techgium TG0914994
@@ -751,8 +751,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* =========================================================
           SECTION 9: SAFETY AND SCREENING DISCLAIMER
          ========================================================= */}
-      <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
-        <div className="p-6 rounded-2xl bg-surface border border-border border-l-4 border-l-status-warning shadow-card flex items-start gap-4">
+      <section className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
+        <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-border border-l-4 border-l-status-warning shadow-card flex flex-col sm:flex-row items-start gap-4">
           <div className="w-11 h-11 rounded-xl bg-status-warning-bg text-status-warning flex items-center justify-center shrink-0">
             <Stethoscope className="w-6 h-6" />
           </div>
@@ -779,9 +779,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* =========================================================
           SECTION 10: FOOTER
          ========================================================= */}
-      <footer className="border-t border-border bg-[#F5F8FC] py-12 text-xs text-navy-secondary">
+      <footer className="border-t border-border bg-canvas py-10 sm:py-12 text-xs text-navy-secondary">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8 text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-8 text-left">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <span className="font-extrabold text-base tracking-tight text-navy">

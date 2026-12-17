@@ -172,9 +172,9 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
 
       {/* GRAPH 1: ECG Waveform */}
       <div className="bg-surface rounded-2xl border border-border p-6 shadow-card space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-border">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
           <h3 className="text-sm font-bold text-navy flex items-center gap-2">
-            <Activity className="w-4 h-4 text-teal" />
+            <Activity className="w-4 h-4 text-teal shrink-0" />
             Graph 1: High-Resolution ECG Waveform (Voltage vs. Time)
           </h3>
           <span className="text-xs text-navy-secondary font-mono">
@@ -196,7 +196,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
       <div className="grid md:grid-cols-2 gap-6">
         {/* GRAPH 2: Heart-Rate Trend */}
         <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-critical p-6 shadow-card">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
                 <TrendingUp className="w-4 h-4 text-status-critical" />
@@ -235,7 +235,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
 
         {/* GRAPH 3: RR Interval Tachogram */}
         <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-6 shadow-card">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-teal" />
@@ -278,7 +278,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
       <div className="grid md:grid-cols-2 gap-6">
         {/* GRAPH 4: Signal Quality Timeline */}
         <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-status-success p-6 shadow-card">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-status-success" />
@@ -311,7 +311,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ analysis, isLoadin
 
         {/* GRAPH 5: Poincaré Plot (RR[n] vs RR[n+1]) */}
         <div className="bg-surface rounded-2xl border border-border border-t-4 border-t-teal p-6 shadow-card">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-action" />

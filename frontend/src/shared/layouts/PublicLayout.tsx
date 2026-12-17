@@ -58,20 +58,20 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F8FC] text-[#0F1E36] dark:bg-[#09111E] dark:text-slate-100">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
           <a
             href="/"
             onClick={(e) => handleLink(e, '/')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-2 text-left min-w-0"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1542A1] text-white shadow-sm">
-              <Activity className="h-5 w-5" />
+            <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#1542A1] text-white shadow-sm">
+              <Activity className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                 CardioSense AI
               </div>
-              <div className="text-[10px] font-medium uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              <div className="hidden sm:block truncate text-[10px] font-medium uppercase tracking-wider text-blue-700 dark:text-blue-400">
                 Hardware ECG Ecosystem
               </div>
             </div>
@@ -99,7 +99,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={onToggleTheme}
@@ -113,9 +113,10 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
               <button
                 type="button"
                 onClick={onEnterDashboard}
-                className="rounded-lg bg-[#1542A1] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-800"
+                className="rounded-lg bg-[#1542A1] px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-800 whitespace-nowrap"
               >
-                Open Dashboard
+                <span className="sm:hidden">Dashboard</span>
+                <span className="hidden sm:inline">Open Dashboard</span>
               </button>
             ) : (
               <div className="hidden items-center gap-2 sm:flex">
