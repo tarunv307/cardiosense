@@ -33,6 +33,9 @@
 #include "EcgFilter.h"
 #include "RPeakDetector.h"
 #include "HeartRateCalculator.h"
+#if __has_include("secrets.h")
+  #include "secrets.h"
+#endif
 
 // =====================================================================
 // USER CONFIGURATION
@@ -48,8 +51,15 @@
 #define ENABLE_BATTERY_ADC       false
 static const float BATTERY_DIVIDER_RATIO = 2.0f;
 
-const char* WIFI_SSID             = "YOUR_WIFI_SSID";
-const char* WIFI_PASSWORD         = "YOUR_WIFI_PASSWORD";
+#ifndef SECRET_WIFI_SSID
+  #define SECRET_WIFI_SSID "YOUR_WIFI_SSID"
+#endif
+#ifndef SECRET_WIFI_PASSWORD
+  #define SECRET_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#endif
+
+const char* WIFI_SSID             = SECRET_WIFI_SSID;
+const char* WIFI_PASSWORD         = SECRET_WIFI_PASSWORD;
 
 // CardioSense Backend URL & Optional Device Key (matching HARDWARE_INGEST_KEY on Render)
 const char* BACKEND_TELEMETRY_URL = "https://cardiosense-fx0k.onrender.com/api/hardware/telemetry";
@@ -576,7 +586,7 @@ void ecgSamplingTask(void* /*pvParameters*/) {
       stagingBatch.localQuality[sizeof(stagingBatch.localQuality) - 1] = '\0';
       stagingBatch.queueDroppedTotal = wifiQueueDroppedCount;
 
-      if (wifiQueue != nullptr) {
+      if (wifiQueue != nullptr && WiFi.status() == WL_CONNECTED) {
         if (xQueueSend(wifiQueue, &stagingBatch, 0) != pdTRUE) {
           wifiQueueDroppedCount++;
           if ((wifiQueueDroppedCount % 10UL) == 1UL) {
@@ -595,7 +605,8 @@ void ecgSamplingTask(void* /*pvParameters*/) {
 // =====================================================================
 void wifiTelemetryTask(void* /*pvParameters*/) {
   static char jsonBuf[3072];
-  uint32_t lastReconnectAttemptMs = 0;
+  uint32_t lastReconnectAttemptMs = millis();
+  bool wasWifiConnected = false;
   WifiTelemetryBatch batch;
 
   for (;;) {
@@ -610,16 +621,18 @@ void wifiTelemetryTask(void* /*pvParameters*/) {
       wifiCredsUpdated = false;
       portEXIT_CRITICAL(&wifiCredMux);
       Serial.printf("[Wi-Fi] Applying BLE-provisioned credentials for SSID: %s\n", ssidLocal);
+      wasWifiConnected = false;
       WiFi.disconnect(false);
       WiFi.begin(ssidLocal, passLocal);
       lastReconnectAttemptMs = millis();
     }
 
     if (WiFi.status() != WL_CONNECTED) {
+      wasWifiConnected = false;
       uint32_t now = millis();
-      if ((now - lastReconnectAttemptMs) >= 5000UL) {
+      if ((now - lastReconnectAttemptMs) >= 15000UL) {
         lastReconnectAttemptMs = now;
-        Serial.println("[Wi-Fi] Reconnecting to AP...");
+        Serial.printf("[Wi-Fi] Connecting to AP '%s' (status=%d)...\n", wifiSsidCfg, (int)WiFi.status());
         char ssidLocal[64];
         char passLocal[64];
         portENTER_CRITICAL(&wifiCredMux);
@@ -633,6 +646,12 @@ void wifiTelemetryTask(void* /*pvParameters*/) {
       }
       vTaskDelay(pdMS_TO_TICKS(250));
       continue;
+    }
+
+    if (!wasWifiConnected) {
+      wasWifiConnected = true;
+      Serial.printf("[Wi-Fi] Connected! IP=%s RSSI=%d dBm\n",
+                    WiFi.localIP().toString().c_str(), WiFi.RSSI());
     }
 
     if (xQueueReceive(wifiQueue, &batch, pdMS_TO_TICKS(200)) == pdTRUE) {
@@ -684,6 +703,8 @@ void wifiTelemetryTask(void* /*pvParameters*/) {
 
 void setup() {
   Serial.begin(115200);
+  delay(1000);
+  Serial.println("\n[CardioSense] Booting ESP32-C3 Firmware...");
   pinMode(PIN_LO_PLUS, INPUT);
   pinMode(PIN_LO_MINUS, INPUT);
   analogReadResolution(12);
@@ -721,8 +742,18 @@ void setup() {
 
   if (ENABLE_WIFI_HTTP || ENABLE_FIREBASE_DIRECT) {
     WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);
+    WiFi.setTxPower(WIFI_POWER_11dBm);
     WiFi.setAutoReconnect(true);
+    WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+      if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+        Serial.printf("[Wi-Fi] Disconnected (reason=%u)\n", info.wifi_sta_disconnected.reason);
+      } else if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP) {
+        Serial.printf("[Wi-Fi] GOT IP: %s\n", WiFi.localIP().toString().c_str());
+      }
+    });
     WiFi.begin(wifiSsidCfg, wifiPassCfg);
+    Serial.printf("[Wi-Fi] Connecting to AP '%s'...\n", wifiSsidCfg);
 
     wifiQueue = xQueueCreate(16, sizeof(WifiTelemetryBatch));
     if (wifiQueue != nullptr) {

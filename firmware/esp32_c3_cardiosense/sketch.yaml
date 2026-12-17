@@ -1,1 +1,1 @@
-default_fqbn: esp32:esp32:esp32c3:PartitionScheme=min_spiffs
+default_fqbn: esp32:esp32:esp32c3:PartitionScheme=min_spiffs,CDCOnBoot=cdc

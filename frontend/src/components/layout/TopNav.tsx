@@ -168,17 +168,17 @@ export const TopNav: React.FC<TopNavProps> = ({
             {/* Brand Logo */}
             <button
               onClick={() => onSelectTab('overview')}
-              className="flex items-center gap-2.5 text-left group focus:outline-none shrink-0"
+              className="flex items-center gap-2 text-left group focus:outline-none min-w-0"
               aria-label="CardioSense AI Home"
             >
-              <div className="w-9 h-9 rounded-xl bg-teal-light border border-teal/20 flex items-center justify-center text-teal shadow-xs group-hover:bg-teal/15 transition-all">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-light border border-teal/20 flex items-center justify-center text-teal shadow-xs group-hover:bg-teal/15 transition-all shrink-0">
                 <Heart className="w-4 h-4 fill-teal text-teal" />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 min-w-0">
                 <span className="font-extrabold text-base tracking-tight text-navy whitespace-nowrap">
                   CardioSense <span className="text-teal">AI</span>
                 </span>
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-teal-light text-action border border-teal/20 uppercase tracking-wider hidden sm:inline-block">
+                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-teal-light text-action border border-teal/20 uppercase tracking-wider hidden md:inline-block">
                   Screening
                 </span>
               </div>
@@ -520,7 +520,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           </div>
 
           {/* Right Controls: Compact & Collision-Proof */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {onOpenPublicSite && (
               <button
                 type="button"
@@ -612,7 +612,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface text-navy-secondary hover:text-navy hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface text-navy-secondary hover:text-navy hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
                 aria-label="Toggle light or dark theme"
               >
@@ -629,7 +629,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface text-navy-secondary hover:text-navy hover:bg-slate-50 flex items-center justify-center transition-colors relative cursor-pointer"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-border bg-surface text-navy-secondary hover:text-navy hover:bg-slate-50 flex items-center justify-center transition-colors relative cursor-pointer"
                 aria-label="View notifications"
               >
                 <Bell className="w-4 h-4" />

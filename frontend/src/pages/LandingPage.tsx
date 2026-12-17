@@ -220,19 +220,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {/* Wearable Patch Device Status Card */}
                 <div
                   onClick={() => (onOpenDeviceModal ? onOpenDeviceModal() : onNavigate('monitoring'))}
-                  className="p-4 bg-canvas rounded-xl border border-border flex items-center justify-between shadow-subtle cursor-pointer hover:border-teal/40 transition-colors"
+                  className="p-3.5 sm:p-4 bg-canvas rounded-xl border border-border flex items-center justify-between gap-2.5 shadow-subtle cursor-pointer hover:border-teal/40 transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-teal-light border border-teal/20 flex items-center justify-center text-teal">
-                      <Smartphone className="w-6 h-6" />
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-light border border-teal/20 flex items-center justify-center text-teal shrink-0">
+                      <Smartphone className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-navy">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-xs text-navy truncate">
                           {hardwareStatus?.device_id || 'ESP32-C3 Patch'}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase ${
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase shrink-0 ${
                             hardwareStatus?.connected
                               ? 'bg-status-success-bg text-status-success border-status-success/20'
                               : 'bg-slate-100 text-navy-secondary border-border'
@@ -241,7 +241,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           {hardwareStatus?.connected ? hardwareStatus.data_source : 'Disconnected'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-navy-secondary mt-0.5 font-mono">
+                      <p className="text-[11px] text-navy-secondary mt-0.5 font-mono truncate">
                         {hardwareStatus?.connected
                           ? `AD8232 + MPU6050 • ${hardwareStatus.sampling_rate_hz ?? 250} Hz`
                           : `Click to pair BLE / Wi-Fi • Firebase: ${firebaseStatus?.sync_state || 'Checking'}`}
@@ -249,11 +249,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-xs font-bold text-navy font-mono">
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-bold text-navy font-mono block">
                       {hardwareStatus?.connected ? 'LIVE' : 'Unavailable'}
                     </span>
-                    <span className="text-[10px] text-navy-secondary block">
+                    <span className="text-[10px] text-navy-secondary block whitespace-nowrap">
                       {hardwareStatus?.connected ? hardwareStatus.motion_state : 'Awaiting Sensor'}
                     </span>
                   </div>
@@ -261,14 +261,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 {/* Animated Continuous Waveform */}
                 <div className="bg-white rounded-xl border border-border overflow-hidden p-3 shadow-subtle">
-                  <div className="flex items-center justify-between pb-2 border-b border-border text-[11px] text-navy-secondary font-mono">
-                    <span className="text-teal font-semibold flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-teal animate-ping" />
-                      {hardwareStatus?.connected
-                        ? 'Hardware Stream Ready'
-                        : 'Reference ECG Waveform Preview'}
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-border text-[11px] text-navy-secondary font-mono">
+                    <span className="text-teal font-semibold flex items-center gap-1.5 min-w-0 truncate">
+                      <span className="w-2 h-2 rounded-full bg-teal animate-ping shrink-0" />
+                      <span className="truncate">
+                        {hardwareStatus?.connected
+                          ? 'Hardware Stream Ready'
+                          : 'Reference ECG Waveform Preview'}
+                      </span>
                     </span>
-                    <span>25 mm/s &bull; 10 mm/mV</span>
+                    <span className="shrink-0 whitespace-nowrap">25 mm/s &bull; 10 mm/mV</span>
                   </div>
 
                   <div className="h-36 w-full relative pt-1">
